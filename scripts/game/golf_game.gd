@@ -24,7 +24,7 @@ var phase := Phase.LOADING
 var data: TGHoleData
 var course: TGCourse
 var view: TGCourseView
-var golfer: TGGolfer
+var golfer          # TGDrawnGolfer (studio drawings) or TGGolfer (placeholder 3D rig): same API
 var cam: TGCameraRig
 var hud: TGHud
 var clubs := TGClubs.new()
@@ -49,6 +49,9 @@ var _between_t := 0.0
 var _after_rest := ""
 var seed_val := 4242
 var low_quality := false
+var drawn := true
+var _in_swing_view := false
+var _follow_delay := 0.0
 var load_ms := {}
 
 func _ready() -> void:
@@ -80,7 +83,9 @@ func _ready() -> void:
 	swing.swung.connect(_on_swung)
 	swing.cancelled.connect(_on_cancel)
 	_make_ball()
-	golfer = TGGolfer.new()
+	var gkind := OS.get_environment("TG_GOLFER")
+	golfer = TGGolfer.new() if gkind == "rig" else TGDrawnGolfer.new(gkind if gkind in ["matthew", "blue"] else "matthew")
+	drawn = golfer is TGDrawnGolfer
 	add_child(golfer)
 	golfer.impact.connect(_on_impact)
 	load_ms["setup"] = (Time.get_ticks_usec() - t) / 1000.0
@@ -183,7 +188,7 @@ func _prepare_shot(snap: bool) -> void:
 	var wind_rel := sim.phys.wind.rotated(Vector3.UP, aim_yaw)   # screen-relative: up = along the aim
 	hud.set_wind(sim.phys.wind.length() / TGBallPhysics.MPS_PER_MPH, atan2(wind_rel.z, wind_rel.x))
 	hud.show_hint("Pull down, then flick up to swing" if strokes < 2 else "")
-	golfer.visible = true
+	golfer.visible = not drawn
 
 func _spine_point_at(from: Vector3, reach: float) -> Vector3:
 	var best := Vector3.ZERO
@@ -199,11 +204,22 @@ func _spine_point_at(from: Vector3, reach: float) -> Vector3:
 			best = Vector3(p.x, course.height(p.x, p.y), p.y)
 	return best if best_err < 1e8 else course.cup
 
+func _golfer_kind() -> String:
+	var kind: String = TGClubs.SET[club][4]
+	if kind == "putter":
+		return "putter"
+	if drawn and kind == "wedge" and _target_distance() < 45.0:
+		return "chip"
+	return kind if kind != "wedge" else "iron"
+
+func _react(kind: String) -> void:
+	if drawn:
+		hud.show_reaction(TGDrawnGolfer.reaction_texture(kind), golfer.display_name())
+
 func _set_club(c: int, user: bool) -> void:
 	club = c
-	var kind: String = TGClubs.SET[club][4]
 	hud.set_club(TGClubs.club_name(club), clubs.full_carry(club) * TGBallPhysics.YARDS_PER_METER)
-	golfer.set_club(kind if kind != "wedge" else "iron")
+	golfer.set_club(_golfer_kind())
 	if user and phase == Phase.AIM:
 		_refresh_aim(false)
 
@@ -234,9 +250,13 @@ func _refresh_aim(snap: bool) -> void:
 	marker.position = mp
 	marker.scale = Vector3(0.18, 0.05, 0.18) if putting else Vector3(1, 0.05, 1)
 	marker.visible = true
-	var kind: String = TGClubs.SET[club][4]
 	golfer.place_at(ball_pos, fwd, course.height(ball_pos.x, ball_pos.z))
-	golfer.address(kind if kind != "wedge" else "iron")
+	golfer.address(_golfer_kind())
+	if drawn:
+		golfer.visible = false          # aiming view reads the hole; the drawn golfer appears in the swing view
+		_in_swing_view = false
+		ball_node.visible = true
+		_react("thinking")
 	hud.set_power(0.0, clubs.power_for(club, dist) if dist < reach * 1.1 else -1.0)
 	cam.address(ball_pos, fwd, course.cup if putting else mp, putting, snap)
 
@@ -267,7 +287,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if swing.handle(ev):
 			get_viewport().set_input_as_handled()
 
+func _enter_swing_view() -> void:
+	if not drawn or _in_swing_view:
+		return
+	_in_swing_view = true
+	golfer.visible = true
+	ball_node.visible = not TGClubs.is_putter(club) and false   # the drawing carries its own ball until impact
+	cam.swing_view(ball_pos, _aim_dir(), TGClubs.is_putter(club))
+
 func _on_wound(p: float) -> void:
+	_enter_swing_view()
 	golfer.backswing(p)
 	var dist := _target_distance()
 	hud.set_power(p, clubs.power_for(club, dist) if dist < clubs.full_carry(club) * 1.1 else -1.0)
@@ -277,11 +306,14 @@ func _on_cancel() -> void:
 	if phase == Phase.AIM:
 		golfer.address(golfer.club_kind)
 		hud.set_power(0.0, hud.target_power)
+		if drawn:
+			_refresh_aim(false)
 
 func _on_swung(p: float, acc: float) -> void:
 	if phase != Phase.AIM:
 		return
 	_pending_shot = {"power": p, "accuracy": acc}
+	_enter_swing_view()
 	phase = Phase.SWING
 	marker.visible = false
 	golfer.swing()
@@ -308,6 +340,8 @@ func _on_impact() -> void:
 	_tracer_pts = PackedVector3Array([ball_pos])
 	phase = Phase.FLIGHT
 	golfer.watch()
+	ball_node.visible = true
+	_follow_delay = 0.55 if drawn else 0.0     # hold the face-on view for the follow-through
 	hud.set_strokes(strokes - 1)
 	hud.set_power(0.0, -1.0)
 
@@ -323,7 +357,12 @@ func _process(delta: float) -> void:
 	elif phase == Phase.FLIGHT:
 		_tracer_pts.append(sim.pos)
 		_draw_tracer()
-		cam.follow(sim.pos, sim.vel, last_pos)
+		_follow_delay -= delta
+		if _follow_delay <= 0.0:
+			if drawn and _in_swing_view:
+				_in_swing_view = false
+				golfer.visible = false
+			cam.follow(sim.pos, sim.vel, last_pos)
 	elif phase == Phase.BETWEEN:
 		_between_t -= delta
 		if _between_t <= 0.0:
@@ -359,6 +398,19 @@ func _on_ball_rest() -> void:
 	shot_log[shot_log.size() - 1]["end_surface"] = SURFACE_NAMES.get(surf, "?")
 	phase = Phase.BETWEEN
 	_between_t = 1.4
+	var pin_d := course.distance_to_pin(sim.pos)
+	if res == "holed":
+		_react("holed")
+	elif res == "water" or not course.in_bounds(sim.pos.x, sim.pos.z):
+		_react("bad")
+	elif surf == S.GREEN and pin_d < 4.0:
+		_react("great")
+	elif surf == S.GREEN or surf == S.FAIRWAY or surf == S.FRINGE:
+		_react("good")
+	elif surf == S.BUNKER:
+		_react("surprised")
+	else:
+		_react("meh")
 	if res == "holed":
 		_after_rest = "holed"
 		_between_t = 0.6

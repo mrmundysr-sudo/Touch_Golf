@@ -30,6 +30,8 @@ var hint: Label
 var meter: Control
 var spin_pad: Control
 var scorecard: PanelContainer
+var portrait: TextureRect
+var portrait_name: Label
 var lbl_score: Label
 var power := 0.0
 var target_power := -1.0
@@ -184,6 +186,16 @@ func _build() -> void:
 	banner.add_theme_color_override("font_outline_color", INK)
 	banner.add_theme_constant_override("outline_size", 12)
 	_build_scorecard()
+	# golfer portrait (drawn reactions), top-left under the hole card
+	var pc := _card(PRESET_TOP_LEFT, Vector2(16, 100))
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(120, 120)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.mouse_filter = MOUSE_FILTER_IGNORE
+	pc.add_child(portrait)
+	portrait_name = _label(pc, "", 16, HORIZONTAL_ALIGNMENT_CENTER)
+	pc.get_parent().visible = false
 
 func _build_scorecard() -> void:
 	scorecard = PanelContainer.new()
@@ -243,6 +255,11 @@ func show_banner(text: String, secs := 2.2) -> void:
 	banner.text = text
 	_banner_t = secs
 	banner.modulate.a = 1.0
+
+func show_reaction(tex: Texture2D, who: String) -> void:
+	portrait.texture = tex
+	portrait_name.text = who
+	portrait.get_parent().get_parent().visible = tex != null
 
 func show_hint(text: String) -> void:
 	hint.text = text

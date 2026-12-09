@@ -39,7 +39,8 @@ func build(c: TGCourse) -> void:
 		_build_trees()
 	stats["trees_ms"] = (Time.get_ticks_usec() - t) / 1000.0
 	_build_flag()
-	_build_tee_markers()
+	if not drawn_trees:
+		_build_tee_markers()     # placeholder spheres; the studio art set gets drawn markers later
 
 static func toon(col: Color, outline := true, outline_w := 0.02) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

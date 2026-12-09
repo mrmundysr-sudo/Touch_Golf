@@ -34,6 +34,11 @@ godot --headless --path . -s tests/test_clubs.gd
 xvfb-run -a godot --path . --resolution 1280x720 -s tests/test_play.gd -- --out=captures/play
 ```
 
+## Studio art (provisional)
+Drawn trees / bushes, graphite ground from the terrain swatches, and drawn golfers (Matthew; Sam as a second golfer)
+from the owner's art pack - see docs/ART_PIPELINE.md and docs/CHARACTERS.md. `TG_GOLFER=blue` plays as Sam,
+`TG_GOLFER=rig` uses the old 3D placeholder.
+
 ## Source art uploads
 `.touch-uploads/` and the `*.touchmanifest` files are the owner's chunked art packs (Environment / UI art, Characters /
 Motion). They are source material, not game assets; derived game assets are extracted into the project separately.

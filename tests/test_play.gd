@@ -138,6 +138,9 @@ func _run() -> void:
 		var t_shot := now()
 		while game.phase == TGGolfGame.Phase.AIM and now() - t_shot < 3.0:
 			await process_frame
+		if n <= 5:
+			await wait(0.3)
+			await snap("swing_%02d" % n)
 		if game.phase == TGGolfGame.Phase.AIM:
 			print("gesture did not trigger a swing")
 			check(false, "swing gesture %d recognised" % n)

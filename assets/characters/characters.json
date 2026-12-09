@@ -1,0 +1,360 @@
+{
+ "matthew": {
+  "swing": [
+   {
+    "file": "swing_00.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_01.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_02.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_03.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_04.png",
+    "w": 290,
+    "h": 542
+   },
+   {
+    "file": "swing_05.png",
+    "w": 314,
+    "h": 542
+   },
+   {
+    "file": "swing_06.png",
+    "w": 193,
+    "h": 542
+   },
+   {
+    "file": "swing_07.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_08.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_09.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_10.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_11.png",
+    "w": 203,
+    "h": 542
+   }
+  ],
+  "putt": [
+   {
+    "file": "putt_00.png",
+    "w": 226,
+    "h": 422
+   },
+   {
+    "file": "putt_01.png",
+    "w": 226,
+    "h": 422
+   },
+   {
+    "file": "putt_02.png",
+    "w": 227,
+    "h": 422
+   },
+   {
+    "file": "putt_03.png",
+    "w": 227,
+    "h": 422
+   },
+   {
+    "file": "putt_04.png",
+    "w": 224,
+    "h": 422
+   },
+   {
+    "file": "putt_05.png",
+    "w": 218,
+    "h": 422
+   },
+   {
+    "file": "putt_06.png",
+    "w": 223,
+    "h": 422
+   },
+   {
+    "file": "putt_07.png",
+    "w": 199,
+    "h": 422
+   }
+  ],
+  "view": [
+   {
+    "file": "view_00.png",
+    "w": 191,
+    "h": 453
+   },
+   {
+    "file": "view_01.png",
+    "w": 190,
+    "h": 453
+   },
+   {
+    "file": "view_02.png",
+    "w": 130,
+    "h": 453
+   },
+   {
+    "file": "view_03.png",
+    "w": 193,
+    "h": 453
+   },
+   {
+    "file": "view_04.png",
+    "w": 192,
+    "h": 453
+   },
+   {
+    "file": "view_05.png",
+    "w": 191,
+    "h": 453
+   },
+   {
+    "file": "view_06.png",
+    "w": 130,
+    "h": 453
+   },
+   {
+    "file": "view_07.png",
+    "w": 193,
+    "h": 453
+   }
+  ],
+  "react": [
+   {
+    "file": "react_r0_00.png",
+    "w": 328,
+    "h": 438
+   },
+   {
+    "file": "react_r0_01.png",
+    "w": 329,
+    "h": 438
+   },
+   {
+    "file": "react_r0_02.png",
+    "w": 327,
+    "h": 438
+   },
+   {
+    "file": "react_r0_03.png",
+    "w": 328,
+    "h": 438
+   },
+   {
+    "file": "react_r0_04.png",
+    "w": 331,
+    "h": 438
+   },
+   {
+    "file": "react_r0_05.png",
+    "w": 281,
+    "h": 438
+   },
+   {
+    "file": "react_r1_00.png",
+    "w": 279,
+    "h": 417
+   },
+   {
+    "file": "react_r1_01.png",
+    "w": 331,
+    "h": 417
+   },
+   {
+    "file": "react_r1_02.png",
+    "w": 327,
+    "h": 417
+   },
+   {
+    "file": "react_r1_03.png",
+    "w": 329,
+    "h": 417
+   },
+   {
+    "file": "react_r1_04.png",
+    "w": 317,
+    "h": 417
+   },
+   {
+    "file": "react_r1_05.png",
+    "w": 281,
+    "h": 417
+   }
+  ]
+ },
+ "blue": {
+  "chip": [
+   {
+    "file": "chip_00.png",
+    "w": 199,
+    "h": 405
+   },
+   {
+    "file": "chip_01.png",
+    "w": 227,
+    "h": 405
+   },
+   {
+    "file": "chip_02.png",
+    "w": 228,
+    "h": 405
+   },
+   {
+    "file": "chip_03.png",
+    "w": 296,
+    "h": 405
+   },
+   {
+    "file": "chip_04.png",
+    "w": 227,
+    "h": 405
+   },
+   {
+    "file": "chip_05.png",
+    "w": 229,
+    "h": 405
+   },
+   {
+    "file": "chip_06.png",
+    "w": 227,
+    "h": 405
+   },
+   {
+    "file": "chip_07.png",
+    "w": 228,
+    "h": 405
+   }
+  ],
+  "swing": [
+   {
+    "file": "swing_00.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_01.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_02.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_03.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_04.png",
+    "w": 290,
+    "h": 542
+   },
+   {
+    "file": "swing_05.png",
+    "w": 314,
+    "h": 542
+   },
+   {
+    "file": "swing_06.png",
+    "w": 193,
+    "h": 542
+   },
+   {
+    "file": "swing_07.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_08.png",
+    "w": 185,
+    "h": 542
+   },
+   {
+    "file": "swing_09.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_10.png",
+    "w": 186,
+    "h": 542
+   },
+   {
+    "file": "swing_11.png",
+    "w": 203,
+    "h": 542
+   }
+  ],
+  "putt": [
+   {
+    "file": "putt_00.png",
+    "w": 226,
+    "h": 422
+   },
+   {
+    "file": "putt_01.png",
+    "w": 226,
+    "h": 422
+   },
+   {
+    "file": "putt_02.png",
+    "w": 227,
+    "h": 422
+   },
+   {
+    "file": "putt_03.png",
+    "w": 227,
+    "h": 422
+   },
+   {
+    "file": "putt_04.png",
+    "w": 224,
+    "h": 422
+   },
+   {
+    "file": "putt_05.png",
+    "w": 218,
+    "h": 422
+   },
+   {
+    "file": "putt_06.png",
+    "w": 223,
+    "h": 422
+   },
+   {
+    "file": "putt_07.png",
+    "w": 199,
+    "h": 422
+   }
+  ]
+ }
+}

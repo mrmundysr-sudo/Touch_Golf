@@ -58,6 +58,20 @@ func address(ball: Vector3, aim_dir: Vector3, aim_point: Vector3, putting: bool,
 		_look = _target_look
 		look_at(_look, Vector3.UP)
 
+## Face-on "broadcast" view of the swing: the camera faces the golfer across the ball, target to screen right.
+func swing_view(ball: Vector3, aim_dir: Vector3, putting: bool, snap := true) -> void:
+	var fwd := Vector3(aim_dir.x, 0, aim_dir.z).normalized()
+	var right := fwd.cross(Vector3.UP)
+	mode = Mode.ADDRESS
+	var d := 3.6 if putting else 4.4
+	_target_pos = _ground_clear(ball + right * d + Vector3.UP * (0.85 if putting else 1.05) + fwd * 0.15, 0.5)
+	_target_look = ball + Vector3.UP * (0.75 if putting else 0.95) + fwd * 0.15
+	_speed = 6.0
+	if snap:
+		global_position = _target_pos
+		_look = _target_look
+		look_at(_look, Vector3.UP)
+
 ## Follow a moving ball.
 func follow(ball: Vector3, vel: Vector3, start: Vector3) -> void:
 	mode = Mode.FOLLOW
