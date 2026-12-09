@@ -22,6 +22,12 @@ uniform vec3 graphite : source_color = vec3(0.20, 0.18, 0.16);
 uniform float contour_step = 1.0;
 uniform float contour_strength = 0.22;
 uniform float hatch_scale = 1.0;
+// studio terrain swatches (assets/env/terrain, seamless) and the graphite treatment of the art direction
+// one sample: greyscale swatches packed as R fairway, G rough, B green, A sand (assets/env/ground_packed.png)
+uniform sampler2D ground_packed : filter_linear_mipmap, repeat_enable;
+uniform bool use_textures = false;
+uniform float saturation = 1.0;              // 0 = monochrome graphite, 1 = full colour
+uniform vec3 paper_tone : source_color = vec3(0.90, 0.87, 0.80);
 
 varying vec3 wpos;
 
@@ -58,11 +64,23 @@ void fragment() {
 	vec4 m = texture(mask_map, uv);
 	float m_green = smoothstep(0.55, 0.75, m.g);
 	float m_fringe = clamp(m.g / 0.43, 0.0, 1.0) * (1.0 - m_green);
-	vec3 col = mix(c_rough, c_deep, m.a);
-	col = mix(col, c_fairway, m.r);
-	col = mix(col, c_fringe, m_fringe);
-	col = mix(col, c_green, m_green);
-	col = mix(col, c_bunker, m.b);
+	vec3 col;
+	if (use_textures) {
+		vec4 g = texture(ground_packed, wpos.xz / 7.0);
+		float v_rough = g.g;
+		col = c_rough * v_rough * 1.6;
+		col = mix(col, c_deep * v_rough * 1.6, m.a);
+		col = mix(col, c_fairway * g.r * 1.55, m.r);
+		col = mix(col, c_fringe * mix(g.r, g.b, 0.5) * 1.55, m_fringe);
+		col = mix(col, c_green * g.b * 1.5, m_green);
+		col = mix(col, c_bunker * g.a * 1.15, m.b);
+	} else {
+		col = mix(c_rough, c_deep, m.a);
+		col = mix(col, c_fairway, m.r);
+		col = mix(col, c_fringe, m_fringe);
+		col = mix(col, c_green, m_green);
+		col = mix(col, c_bunker, m.b);
+	}
 	float m_play = clamp(m.r + m.g * 1.5 + m.b, 0.0, 1.0);
 	float lines = max(max(edge_of(m_green), edge_of(m.b)), max(edge_of(m.r) * 0.8, edge_of(m_play) * 0.6));
 	float stripe = step(0.5, fract((wpos.x * 0.6 + wpos.z * 0.8) / 7.0));
@@ -73,6 +91,13 @@ void fragment() {
 	float cw = fwidth(ch) * 1.2 + 1e-4;
 	float contour = (1.0 - smoothstep(0.0, cw, abs(fract(ch) - 0.5) - 0.5 + cw)) * contour_strength;
 	col = mix(col, graphite, clamp(lines * 0.85 + contour, 0.0, 1.0));
+	// graphite: surfaces read by VALUE (pale fairway / green, mid rough, darker deep rough, warm pale sand)
+	float value = 1.0;
+	value = mix(value, 0.80, 1.0 - m_play);
+	value = mix(value, 0.66, m.a * (1.0 - m_play));
+	value = mix(value, 1.06, m_green);
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(paper_tone * lum * 1.15, col, saturation) * value;
 	ALBEDO = col * tg_paper_t(wpos.xz * 0.2);
 }
 
@@ -82,5 +107,5 @@ void light() {
 	float hatch = tg_hatch_t(wpos.xz * 0.12 * hatch_scale, tone);
 	// posterised light with pencil hatching in the darker steps
 	float lit = mix(0.35, 1.0, tone) * (1.0 - 0.45 * hatch);
-	DIFFUSE_LIGHT += LIGHT_COLOR * lit / PI * 1.45;
+	DIFFUSE_LIGHT += LIGHT_COLOR * lit / PI * 1.25;
 }

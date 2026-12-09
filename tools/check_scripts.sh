@@ -8,5 +8,5 @@ while read -r f; do
   out=$(timeout 60 "$G" --headless --path . --check-only --script "$f" 2>&1 | grep -E "SCRIPT ERROR|Parse Error|Compile Error" | head -3)
   if [ -n "$out" ]; then echo "== $f"; echo "$out"; fail=1; fi
 done < /tmp/tg_check_list.txt
-[ $fail = 0 ] && echo "all scripts OK"
+if [ $fail = 0 ]; then echo "all scripts OK"; else echo "SCRIPT CHECK FAILED"; fi
 exit $fail

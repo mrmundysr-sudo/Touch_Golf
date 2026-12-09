@@ -3,7 +3,7 @@ shader_type canvas_item;
 // toning and a soft vignette. One pass, 5 texture reads per pixel; can be switched off on very old phones.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform float sepia = 0.16;
+uniform float sepia = 0.30;
 uniform float edge_strength = 0.9;
 uniform float grain = 0.05;
 uniform vec3 paper_tint : source_color = vec3(1.0, 0.97, 0.90);

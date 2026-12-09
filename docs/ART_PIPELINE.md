@@ -20,3 +20,26 @@ the procedural tree meshes for illustrated models or hand-drawn tree cards (bill
 way to render distant trees on phones.
 
 Measured costs and quality tiers: docs/PERFORMANCE.md.
+
+## Studio art pack v1 (provisional, integrated 9 Dec 2026)
+
+Source: the owner's packs in `.touch-uploads/` (+ `*.touchmanifest`). `tools/art/unpack_packs.sh` reassembles and
+checksum-verifies them into `art_source/` (git-ignored, ignored by Godot, never exported). `tools/art/extract_assets.py`
+derives the game assets reproducibly:
+
+| Derived asset | From | Use |
+|---|---|---|
+| `assets/env/trees_atlas.png` (12 trees, 4x3 cells of 512 px) | environment/trees_clean.png | tree cards: cylindrical billboards, alpha cut-out, one draw call, cast shadows |
+| `assets/env/vegetation_atlas.png` (16 bushes / grasses) | environment/vegetation_clean.png | bush and grass cards |
+| `assets/env/ground_packed.png` (greyscale fairway / rough / green / sand in RGBA) | environment/terrain_texture_swatches.png (made seamless) | terrain, one texture sample, tinted per surface |
+| `assets/env/water/water.png` | environment/water_and_shoreline.png | prepared, not wired yet |
+| `assets/env/trees/`, `vegetation/`, `terrain/` | individual extracted sprites / swatches | reference only (`.gdignore`, not in builds) |
+
+Extraction: the cream paper is estimated from the sheet border and turned into alpha; each grid cell's drawing is
+filled solid (paper showing between strokes stays as drawn), trimmed and bottom-aligned. Graphite treatment in the
+terrain shader: surfaces read by value (pale fairway / green, mid rough, darker deep rough), `art_saturation` 0.5
+keeps subtle colour. Cost: the packed ground texture brought the frame back to the pre-art 18 FPS at 720p on the
+test iMac (four separate swatch samples: 14.7 FPS).
+
+Not yet used: UI sheet, equipment (flags, balls, tees), overhead assets, rocks, course objects, distant landscapes,
+characters and motion (next: Matthew rig).

@@ -1,0 +1,146 @@
+{
+ "trees": [
+  {
+   "file": "tree_00.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.752
+  },
+  {
+   "file": "tree_01.png",
+   "w_frac": 0.9512,
+   "h_frac": 0.9844
+  },
+  {
+   "file": "tree_02.png",
+   "w_frac": 0.8398,
+   "h_frac": 0.9844
+  },
+  {
+   "file": "tree_03.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.8535
+  },
+  {
+   "file": "tree_04.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.8398
+  },
+  {
+   "file": "tree_05.png",
+   "w_frac": 0.9824,
+   "h_frac": 0.9395
+  },
+  {
+   "file": "tree_06.png",
+   "w_frac": 0.8555,
+   "h_frac": 0.9844
+  },
+  {
+   "file": "tree_07.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.7871
+  },
+  {
+   "file": "tree_08.png",
+   "w_frac": 0.9707,
+   "h_frac": 0.9844
+  },
+  {
+   "file": "tree_09.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.9102
+  },
+  {
+   "file": "tree_10.png",
+   "w_frac": 0.6758,
+   "h_frac": 0.9844
+  },
+  {
+   "file": "tree_11.png",
+   "w_frac": 0.9844,
+   "h_frac": 0.7461
+  }
+ ],
+ "vegetation": [
+  {
+   "file": "veg_00.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6055
+  },
+  {
+   "file": "veg_01.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6875
+  },
+  {
+   "file": "veg_02.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.668
+  },
+  {
+   "file": "veg_03.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6367
+  },
+  {
+   "file": "veg_04.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.4688
+  },
+  {
+   "file": "veg_05.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5352
+  },
+  {
+   "file": "veg_06.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.4922
+  },
+  {
+   "file": "veg_07.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5547
+  },
+  {
+   "file": "veg_08.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5352
+  },
+  {
+   "file": "veg_09.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5078
+  },
+  {
+   "file": "veg_10.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5625
+  },
+  {
+   "file": "veg_11.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.5039
+  },
+  {
+   "file": "veg_12.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.7031
+  },
+  {
+   "file": "veg_13.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6445
+  },
+  {
+   "file": "veg_14.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6328
+  },
+  {
+   "file": "veg_15.png",
+   "w_frac": 0.9688,
+   "h_frac": 0.6406
+  }
+ ]
+}

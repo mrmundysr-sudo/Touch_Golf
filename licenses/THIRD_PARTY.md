@@ -8,6 +8,9 @@ Only permissively licensed components; nothing from Heckle Golf Simulator (GPL-2
 | OpenFairway physics model (digitalhand/openfairway @ 4f3e11be) | ball flight, bounce, roll, surfaces | MIT | ported to `scripts/physics/ball_physics.gd` | Keep `licenses/OpenFairway-MIT.txt` with the app (credits screen) |
 | Outfit typeface | HUD font | SIL OFL 1.1 | `assets/fonts/Outfit-Bold.ttf` | Ship `Outfit-OFL.txt`; do not sell the font on its own |
 
+Studio artwork (Mundy Morning Studios art pack v1, provisional, owner-supplied) is used for trees, vegetation and
+ground textures; its production readiness and licensing are the studio's to confirm (pack README).
+
 Everything else (course generator, terrain, shaders, pencil texture, golfer rig and poses, HUD, tests, tools) is
 original Mundy Morning Studios code written for this project.
 

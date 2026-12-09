@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bv4glgv0r12vv"
+
+[deps]
+
+files=["res://docs/evaluation/play_perf.phase.translation", "res://docs/evaluation/play_perf.fps.translation", "res://docs/evaluation/play_perf.frame.translation", "res://docs/evaluation/play_perf.draw.translation", "res://docs/evaluation/play_perf.primitives.translation", "res://docs/evaluation/play_perf.objects.translation", "res://docs/evaluation/play_perf.video.translation", "res://docs/evaluation/play_perf.static.translation", "res://docs/evaluation/play_perf.nodes.translation"]
+
+source_file="res://docs/evaluation/play_perf.csv"
+dest_files=["res://docs/evaluation/play_perf.phase.translation", "res://docs/evaluation/play_perf.fps.translation", "res://docs/evaluation/play_perf.frame.translation", "res://docs/evaluation/play_perf.draw.translation", "res://docs/evaluation/play_perf.primitives.translation", "res://docs/evaluation/play_perf.objects.translation", "res://docs/evaluation/play_perf.video.translation", "res://docs/evaluation/play_perf.static.translation", "res://docs/evaluation/play_perf.nodes.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

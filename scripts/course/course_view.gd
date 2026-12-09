@@ -9,10 +9,20 @@ const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
 const OUTLINE_SHADER := preload("res://shaders/outline.gdshader")
 const WATER_SHADER := preload("res://shaders/water.gdshader")
 const TOON_SHADER := preload("res://shaders/toon.gdshader")
+const CARD_SHADER := preload("res://shaders/card.gdshader")
+const TREE_ATLAS := preload("res://assets/env/trees_atlas.png")
+const VEG_ATLAS := preload("res://assets/env/vegetation_atlas.png")
+# studio drawings (assets/env/atlas_info.json): which atlas cells are broadleaf / conifer, bush / grass
+const BROADLEAF_CELLS := [0, 1, 4, 5, 6, 7, 8, 9, 11]
+const CONIFER_CELLS := [2, 10]
+const BUSH_CELLS := [0, 1, 2, 3, 4, 5, 6, 7]
+const GRASS_CELLS := [8, 9, 10, 11, 12, 13, 14, 15]
 
 var course: TGCourse
 var terrain: MeshInstance3D
-var tree_outlines := true      # off in the Low quality tier
+var tree_outlines := true      # off in the Low quality tier (procedural trees only)
+var drawn_trees := true        # studio art: tree cards + terrain swatches (false: procedural placeholders)
+var art_saturation := 0.5     # graphite with subtle colour (art direction)
 var flag_root: Node3D
 var stats := {}
 
@@ -23,7 +33,10 @@ func build(c: TGCourse) -> void:
 	stats["terrain_ms"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	_build_water()
-	_build_trees()
+	if drawn_trees:
+		_build_tree_cards()
+	else:
+		_build_trees()
 	stats["trees_ms"] = (Time.get_ticks_usec() - t) / 1000.0
 	_build_flag()
 	_build_tee_markers()
@@ -88,6 +101,11 @@ func _build_terrain() -> void:
 	mat.set_shader_parameter("surf_origin", course.origin)
 	mat.set_shader_parameter("surf_res", TGCourse.SURF_RES)
 	mat.set_shader_parameter("pencil_tex", TGEnvironment.pencil_texture())
+	if drawn_trees:     # studio art look: drawn swatches, graphite treatment
+		mat.set_shader_parameter("ground_packed", load("res://assets/env/ground_packed.png"))
+		mat.set_shader_parameter("use_textures", true)
+		mat.set_shader_parameter("saturation", art_saturation)
+		mat.set_shader_parameter("contour_strength", 0.14)
 	mesh.surface_set_material(0, mat)
 	terrain = MeshInstance3D.new()
 	terrain.name = "Terrain"
@@ -237,6 +255,71 @@ func _build_trees() -> void:
 		tri_total += mesh.surface_get_array_len(0) / 3 * mm.instance_count
 	stats["tree_tris"] = tri_total
 	stats["trees"] = course.trees.size()
+
+# ------------------------------------------------------------------ drawn vegetation (studio art)
+static func _card_aspects() -> Dictionary:
+	var f := FileAccess.open("res://assets/env/atlas_info.json", FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text()) if f else {}
+	var out := {"trees": [], "vegetation": []}
+	for k in out:
+		for e in d.get(k, []):
+			out[k].append(float(e.h_frac) / maxf(float(e.w_frac), 0.01))   # drawing height / width
+	return out
+
+func _build_tree_cards() -> void:
+	var asp := _card_aspects()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = course.data.tree_seed
+	var trees := []
+	var bushes := []
+	for t in course.trees:
+		var kind: int = t[4]
+		var s: float = t[5]
+		var cell: int
+		var height: float
+		if kind == 2:
+			cell = BUSH_CELLS[rng.randi() % BUSH_CELLS.size()] if rng.randf() < 0.6 else GRASS_CELLS[rng.randi() % GRASS_CELLS.size()]
+			height = 1.7 * s
+			bushes.append([t[0], cell, height, rng.randf() < 0.5])
+		else:
+			cell = (CONIFER_CELLS if kind == 1 else BROADLEAF_CELLS)[rng.randi() % (CONIFER_CELLS.size() if kind == 1 else BROADLEAF_CELLS.size())]
+			height = (13.0 if kind == 1 else 11.0) * s
+			trees.append([t[0], cell, height, rng.randf() < 0.5])
+	_card_layer("TreeCards", trees, TREE_ATLAS, Vector2(4, 3), asp.trees, true)
+	_card_layer("BushCards", bushes, VEG_ATLAS, Vector2(4, 4), asp.vegetation, false)
+	stats["trees"] = course.trees.size()
+	stats["tree_tris"] = (trees.size() + bushes.size()) * 2
+
+func _card_layer(name: String, items: Array, atlas: Texture2D, grid: Vector2, aspects: Array, shadows: bool) -> void:
+	if items.is_empty():
+		return
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	q.center_offset = Vector3(0, 0.5, 0)
+	var mat := ShaderMaterial.new()
+	mat.shader = CARD_SHADER
+	mat.set_shader_parameter("atlas", atlas)
+	mat.set_shader_parameter("grid", grid)
+	q.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = items.size()
+	for i in items.size():
+		var it: Array = items[i]
+		var cell: int = it[1]
+		var h: float = it[2]
+		# the atlas cell is square; the drawing fills the cell's width or height
+		var w := h
+		var b := Basis.from_scale(Vector3(w, h, w))
+		mm.set_instance_transform(i, Transform3D(b, it[0] + Vector3(0, -0.15, 0)))
+		mm.set_instance_custom_data(i, Color(cell, 1.0 if it[3] else 0.0, 0, 0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = name
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 # ------------------------------------------------------------------ flag, cup, tee markers
 func _build_flag() -> void:
