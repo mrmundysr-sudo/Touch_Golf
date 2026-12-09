@@ -1,0 +1,62 @@
+[
+  {
+    "accuracy": 0.08,
+    "carry_yd": 246.5,
+    "club": "Driver",
+    "dist_before_yd": 371.7,
+    "end_surface": "Fairway",
+    "lie": "Tee",
+    "power": 1.0,
+    "result": "rest",
+    "speed_mph": 150.1,
+    "strokes_after": 1
+  },
+  {
+    "accuracy": 0.12,
+    "carry_yd": 110.2,
+    "club": "9 Iron",
+    "dist_before_yd": 114.6,
+    "end_surface": "Green",
+    "lie": "Fairway",
+    "power": 0.93,
+    "result": "rest",
+    "speed_mph": 89.3,
+    "strokes_after": 2
+  },
+  {
+    "accuracy": 0.05,
+    "carry_yd": 8.7,
+    "club": "Putter",
+    "dist_before_yd": 5.5,
+    "end_surface": "Green",
+    "lie": "Green",
+    "power": 0.31,
+    "result": "rest",
+    "speed_mph": 4.4,
+    "strokes_after": 3
+  },
+  {
+    "accuracy": -0.1,
+    "carry_yd": 2.8,
+    "club": "Putter",
+    "dist_before_yd": 3.4,
+    "end_surface": "Green",
+    "lie": "Green",
+    "power": 0.23,
+    "result": "rest",
+    "speed_mph": 3.4,
+    "strokes_after": 4
+  },
+  {
+    "accuracy": 0.02,
+    "carry_yd": 0.5,
+    "club": "Putter",
+    "dist_before_yd": 0.6,
+    "end_surface": "Green",
+    "lie": "Green",
+    "power": 0.08,
+    "result": "rest",
+    "speed_mph": 1.4,
+    "strokes_after": 6
+  }
+]

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Touch Golf (prototype)
+Comment=Mundy Morning Studios - Touch Golf 0.1.0-poc desktop build
+Exec=@BUILD@/run_touch_golf.sh
+Path=@BUILD@
+Icon=@ICON@
+Terminal=false
+Categories=Game;

@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS same seed -> identical hole  10445 bytes
+PASS different seed -> different hole  
+PASS hole data is compact  10445 bytes (10.2 KB)
+PASS decode round trip  max height error 0.0050 m
+PASS re-encoding the decoded hole gives identical bytes  
+generate 31.8 ms, rebuild 356.7 ms { "surfaces": 16.197, "heights": 305.435, "trees": 35.025 }, grid 269x453 surf, 135x227 height, 397 trees
+PASS tee sits on the tee box  
+PASS pin is on the green  
+surface cells: { 7: 78053, 1: 34462, 3: 150, 2: 624, 5: 274, 0: 7209, 6: 904, 4: 181 }
+PASS fairway, bunkers and water present  
+PASS trees placed only in the rough  397 trees
+PASS green is gently sloped (putting surface)  normal.y 0.9999
+PASS pond bed lies below the water surface  
+PASS rebuild fast enough for a loading screen  357 ms
+PASS seed 1 playable  
+PASS seed 7 playable  
+PASS seed 99 playable  
+PASS seed 2024 playable  
+PASS seed 31337 playable  
+encoded sizes: [10397, 10482, 10554, 11313, 10621]
+TOTAL: 17 passed, 0 failed
