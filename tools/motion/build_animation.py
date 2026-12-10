@@ -210,6 +210,32 @@ def main():
         top = int(np.argmin(clubs[: int(len(clubs) * 0.75)]))
     after = np.arange(top, len(clubs))
     impact = int(after[np.argmin(np.abs(((clubs[after] - 90 + 180) % 360) - 180))]) if keys.get("impact_frame") is None else keys["impact_frame"]
+    # signed body yaw (degrees): magnitude from the measured width ratios (acos), direction from the swing phase
+    # (MediaPipe's depth estimate proved too noisy): backswing turns away from the target (negative), the
+    # follow-through towards it (positive), blending through the downswing. Used to pick front / 3/4 / side art.
+    top_f = keys.get("top_frame", top)
+    imp_f2 = keys.get("impact_frame", impact)
+    def yaw_series(ratios):
+        out = []
+        for i, r in enumerate(ratios):
+            mag = math.degrees(math.acos(max(-1.0, min(1.0, r))))
+            if i <= top_f:
+                sgn = -1.0
+            elif i >= imp_f2:
+                sgn = 1.0
+            else:
+                sgn = -1.0 + 2.0 * (i - top_f) / max(imp_f2 - top_f, 1)
+            out.append(mag * sgn)
+        sm = list(smooth(out, 5))
+        # past side-on the projected width grows again: after impact the turn never unwinds
+        peak = -1e9
+        for i in range(len(sm)):
+            if i >= imp_f2:
+                peak = max(peak, sm[i])
+                sm[i] = peak
+        return [round(float(v), 1) for v in sm]
+    yaw_t = yaw_series(turn_t)
+    yaw_p = yaw_series(turn_p)
     anim = {
         "format": "touch-motion2d/1",
         "skeleton": "humanoid2d/1",
@@ -226,6 +252,8 @@ def main():
         "ankle_r": ank_r,
         "turn_torso": turn_t,
         "turn_pelvis": turn_p,
+        "yaw_torso": yaw_t,
+        "yaw_pelvis": yaw_p,
         "markers": {"address": keys.get("address_frame", 0), "takeaway": keys.get("takeaway_frame", 0), "top": top,
                     "impact": impact, "finish": keys.get("finish_frame", len(fr) - 1)},
     }

@@ -64,6 +64,11 @@ func swing_view(ball: Vector3, aim_dir: Vector3, putting: bool, snap := true) ->
 	var right := fwd.cross(Vector3.UP)
 	mode = Mode.ADDRESS
 	var d := 3.6 if putting else 4.4
+	# portrait: the field of view is fixed across the (narrow) width, so come closer to keep the golfer large while
+	# still showing the whole club arc (about 3.6 m wide)
+	var vs := get_viewport().get_visible_rect().size
+	if vs.y > vs.x:
+		d *= 0.58
 	_target_pos = _ground_clear(ball + right * d + Vector3.UP * (0.85 if putting else 1.05) + fwd * 0.15, 0.5)
 	_target_look = ball + Vector3.UP * (0.75 if putting else 0.95) + fwd * 0.15
 	_speed = 6.0

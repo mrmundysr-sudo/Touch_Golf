@@ -1,0 +1,488 @@
+{
+ "format": "touch-character2d/2",
+ "id": "test_v2",
+ "name": "TEST fixture",
+ "skeleton": "humanoid2d/1",
+ "height_m": 1.8,
+ "pixels_per_metre": 888.89,
+ "joints": {
+  "hip_c": [
+   0,
+   0
+  ],
+  "crotch": [
+   0,
+   95
+  ],
+  "shoulder_c": [
+   0,
+   -560
+  ],
+  "neck": [
+   0,
+   -600
+  ],
+  "head_top": [
+   0,
+   -850
+  ],
+  "shoulder_l": [
+   180,
+   -545
+  ],
+  "elbow_l": [
+   200,
+   -265
+  ],
+  "wrist_l": [
+   215,
+   -25
+  ],
+  "grip_l": [
+   220,
+   70
+  ],
+  "shoulder_r": [
+   -180,
+   -545
+  ],
+  "elbow_r": [
+   -200,
+   -265
+  ],
+  "wrist_r": [
+   -215,
+   -25
+  ],
+  "grip_r": [
+   -220,
+   70
+  ],
+  "hip_l": [
+   85,
+   15
+  ],
+  "knee_l": [
+   95,
+   375
+  ],
+  "ankle_l": [
+   100,
+   700
+  ],
+  "toe_l": [
+   100,
+   745
+  ],
+  "sole_l": [
+   100,
+   750
+  ],
+  "hip_r": [
+   -85,
+   15
+  ],
+  "knee_r": [
+   -95,
+   375
+  ],
+  "ankle_r": [
+   -100,
+   700
+  ],
+  "toe_r": [
+   -100,
+   745
+  ],
+  "sole_r": [
+   -100,
+   750
+  ]
+ },
+ "parts": {
+  "head": {
+   "views": {
+    "front": {
+     "texture": "front/head.png",
+     "pivot": [
+      170,
+      330
+     ],
+     "tip": [
+      170,
+      80
+     ],
+     "z": 12
+    },
+    "three_quarter": {
+     "texture": "three_quarter/head.png",
+     "pivot": [
+      170,
+      330
+     ],
+     "tip": [
+      170,
+      80
+     ],
+     "z": 12
+    },
+    "side": {
+     "texture": "side/head.png",
+     "pivot": [
+      170,
+      330
+     ],
+     "tip": [
+      170,
+      80
+     ],
+     "z": 12
+    }
+   }
+  },
+  "torso": {
+   "views": {
+    "front": {
+     "texture": "front/torso.png",
+     "pivot": [
+      230,
+      640
+     ],
+     "tip": [
+      230,
+      80
+     ],
+     "z": 4
+    },
+    "three_quarter": {
+     "texture": "three_quarter/torso.png",
+     "pivot": [
+      230,
+      640
+     ],
+     "tip": [
+      230,
+      80
+     ],
+     "z": 4
+    },
+    "side": {
+     "texture": "side/torso.png",
+     "pivot": [
+      230,
+      640
+     ],
+     "tip": [
+      230,
+      80
+     ],
+     "z": 4
+    }
+   }
+  },
+  "pelvis": {
+   "views": {
+    "front": {
+     "texture": "front/pelvis.png",
+     "pivot": [
+      180,
+      70
+     ],
+     "tip": [
+      180,
+      165
+     ],
+     "z": 3
+    },
+    "three_quarter": {
+     "texture": "three_quarter/pelvis.png",
+     "pivot": [
+      180,
+      70
+     ],
+     "tip": [
+      180,
+      165
+     ],
+     "z": 3
+    },
+    "side": {
+     "texture": "side/pelvis.png",
+     "pivot": [
+      180,
+      70
+     ],
+     "tip": [
+      180,
+      165
+     ],
+     "z": 3
+    }
+   }
+  },
+  "upper_arm_l": {
+   "views": {
+    "front": {
+     "texture": "front/upper_arm_l.png",
+     "pivot": [
+      85,
+      60
+     ],
+     "tip": [
+      85,
+      341
+     ],
+     "z": 7
+    }
+   }
+  },
+  "forearm_l": {
+   "views": {
+    "front": {
+     "texture": "front/forearm_l.png",
+     "pivot": [
+      75,
+      50
+     ],
+     "tip": [
+      75,
+      290
+     ],
+     "z": 8
+    }
+   }
+  },
+  "hand_l": {
+   "views": {
+    "front": {
+     "texture": "front/hand_l.png",
+     "pivot": [
+      75,
+      45
+     ],
+     "tip": [
+      75,
+      140
+     ],
+     "z": 10
+    }
+   }
+  },
+  "upper_arm_r": {
+   "views": {
+    "front": {
+     "texture": "front/upper_arm_r.png",
+     "pivot": [
+      85,
+      60
+     ],
+     "tip": [
+      85,
+      341
+     ],
+     "z": 5
+    }
+   }
+  },
+  "forearm_r": {
+   "views": {
+    "front": {
+     "texture": "front/forearm_r.png",
+     "pivot": [
+      75,
+      50
+     ],
+     "tip": [
+      75,
+      290
+     ],
+     "z": 6
+    }
+   }
+  },
+  "hand_r": {
+   "views": {
+    "front": {
+     "texture": "front/hand_r.png",
+     "pivot": [
+      75,
+      45
+     ],
+     "tip": [
+      75,
+      140
+     ],
+     "z": 11
+    }
+   }
+  },
+  "thigh_l": {
+   "views": {
+    "front": {
+     "texture": "front/thigh_l.png",
+     "pivot": [
+      110,
+      55
+     ],
+     "tip": [
+      110,
+      415
+     ],
+     "z": 2
+    }
+   }
+  },
+  "shin_l": {
+   "views": {
+    "front": {
+     "texture": "front/shin_l.png",
+     "pivot": [
+      90,
+      50
+     ],
+     "tip": [
+      90,
+      375
+     ],
+     "z": 1
+    }
+   }
+  },
+  "foot_l": {
+   "views": {
+    "front": {
+     "texture": "front/foot_l.png",
+     "pivot": [
+      110,
+      40
+     ],
+     "tip": [
+      110,
+      85
+     ],
+     "z": 0
+    }
+   }
+  },
+  "thigh_r": {
+   "views": {
+    "front": {
+     "texture": "front/thigh_r.png",
+     "pivot": [
+      110,
+      55
+     ],
+     "tip": [
+      110,
+      415
+     ],
+     "z": 2
+    }
+   }
+  },
+  "shin_r": {
+   "views": {
+    "front": {
+     "texture": "front/shin_r.png",
+     "pivot": [
+      90,
+      50
+     ],
+     "tip": [
+      90,
+      375
+     ],
+     "z": 1
+    }
+   }
+  },
+  "foot_r": {
+   "views": {
+    "front": {
+     "texture": "front/foot_r.png",
+     "pivot": [
+      110,
+      40
+     ],
+     "tip": [
+      110,
+      85
+     ],
+     "z": 0
+    }
+   }
+  }
+ },
+ "expressions": {
+  "neutral": {
+   "texture": "expressions/neutral.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  },
+  "focused": {
+   "texture": "expressions/focused.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  },
+  "happy": {
+   "texture": "expressions/happy.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  },
+  "cheering": {
+   "texture": "expressions/cheering.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  },
+  "disappointed": {
+   "texture": "expressions/disappointed.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  },
+  "surprised": {
+   "texture": "expressions/surprised.png",
+   "pivot": [
+    170,
+    330
+   ],
+   "tip": [
+    170,
+    80
+   ]
+  }
+ },
+ "props": {
+  "club": "club_iron7.json"
+ },
+ "notes": "Flat-shape TEST fixture generated by tools/character/make_templates.py. Not art."
+}

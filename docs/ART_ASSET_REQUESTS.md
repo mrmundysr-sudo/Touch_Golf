@@ -1,5 +1,9 @@
 # Visual assets that would make the work easier
 
+> **Update (9 Dec 2026):** items 1, 2, 3 (clubs) and 4 are now specified exactly - sizes, joints, views, naming,
+> templates - in **docs/CHARACTER_STANDARD.md**, with numbered ready-to-paste prompts for ChatGPT / Grok in
+> **docs/ART_GENERATION_PROMPTS.md** (Matthew first). Use those; the notes below are the original rationale.
+
 What would help most, in priority order, with the reason each one matters. Everything can stay in the studio's
 graphite / colored-pencil style; transparent PNGs save a cleanup step but are not required.
 

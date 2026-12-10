@@ -19,6 +19,8 @@ var ankle_l: Array = []
 var ankle_r: Array = []
 var turn_torso := PackedFloat32Array()
 var turn_pelvis := PackedFloat32Array()
+var yaw_torso := PackedFloat32Array()   # signed body yaw (deg): - = turned away from the target, + = towards it
+var yaw_pelvis := PackedFloat32Array()
 var markers := {}
 
 static func load_file(path: String) -> TGMotion2D:
@@ -44,6 +46,8 @@ static func load_file(path: String) -> TGMotion2D:
 	m.ankle_r = d.ankle_r
 	m.turn_torso = PackedFloat32Array(d.turn_torso)
 	m.turn_pelvis = PackedFloat32Array(d.turn_pelvis)
+	m.yaw_torso = PackedFloat32Array(d.get("yaw_torso", []))
+	m.yaw_pelvis = PackedFloat32Array(d.get("yaw_pelvis", []))
 	m.markers = d.markers
 	return m
 
@@ -61,7 +65,8 @@ static func _lerp_v(a: Array, f: float) -> Vector2:
 	var t := clampf(f - i, 0.0, 1.0)
 	return Vector2(a[i][0], a[i][1]).lerp(Vector2(a[j][0], a[j][1]), t)
 
-## Pose at a (fractional) frame: {angles: {channel: deg}, prop: deg, root: Vector2, ankle_l, ankle_r, turn_torso, turn_pelvis}
+## Pose at a (fractional) frame: {angles: {channel: deg}, prop: deg, root: Vector2, ankle_l, ankle_r, turn_torso, turn_pelvis,
+## yaw_torso, yaw_pelvis}
 func sample(f: float) -> Dictionary:
 	var ang := {}
 	var lens := {}
@@ -69,7 +74,8 @@ func sample(f: float) -> Dictionary:
 		ang[ch] = _lerp_arr(angles[ch], f)
 		lens[ch] = _lerp_arr(lengths[ch], f) if lengths[ch].size() > 0 else 1.0
 	return {"angles": ang, "lengths": lens, "prop": _lerp_arr(prop, f), "root": _lerp_v(root, f), "hands": _lerp_v(hands, f) if not hands.is_empty() else Vector2.ZERO, "ankle_l": _lerp_v(ankle_l, f),
-		"ankle_r": _lerp_v(ankle_r, f), "turn_torso": _lerp_arr(turn_torso, f), "turn_pelvis": _lerp_arr(turn_pelvis, f)}
+		"ankle_r": _lerp_v(ankle_r, f), "turn_torso": _lerp_arr(turn_torso, f), "turn_pelvis": _lerp_arr(turn_pelvis, f),
+		"yaw_torso": _lerp_arr(yaw_torso, f) if yaw_torso.size() > 0 else 0.0, "yaw_pelvis": _lerp_arr(yaw_pelvis, f) if yaw_pelvis.size() > 0 else 0.0}
 
 ## Blend two poses (angles take the short way round).
 static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
@@ -79,4 +85,5 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 		ang[ch] = a.angles[ch] + wrapf(b.angles[ch] - a.angles[ch], -180.0, 180.0) * t
 		lens[ch] = lerpf(a.lengths[ch], b.lengths[ch], t)
 	return {"angles": ang, "lengths": lens, "prop": lerpf(a.prop, b.prop, t), "root": a.root.lerp(b.root, t), "hands": a.hands.lerp(b.hands, t), "ankle_l": a.ankle_l.lerp(b.ankle_l, t),
-		"ankle_r": a.ankle_r.lerp(b.ankle_r, t), "turn_torso": lerpf(a.turn_torso, b.turn_torso, t), "turn_pelvis": lerpf(a.turn_pelvis, b.turn_pelvis, t)}
+		"ankle_r": a.ankle_r.lerp(b.ankle_r, t), "turn_torso": lerpf(a.turn_torso, b.turn_torso, t), "turn_pelvis": lerpf(a.turn_pelvis, b.turn_pelvis, t),
+		"yaw_torso": lerpf(a.get("yaw_torso", 0.0), b.get("yaw_torso", 0.0), t), "yaw_pelvis": lerpf(a.get("yaw_pelvis", 0.0), b.get("yaw_pelvis", 0.0), t)}

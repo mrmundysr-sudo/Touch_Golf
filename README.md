@@ -37,7 +37,8 @@ xvfb-run -a godot --path . --resolution 1280x720 -s tests/test_play.gd -- --out=
 ## Characters
 Default golfer: the reusable 2D skeletal system (docs/CHARACTER_SYSTEM.md) - Matthew; `TG_GOLFER=riley2d` plays
 as Riley with the same animation data. Fallbacks: `TG_GOLFER=drawn` (drawn-frame golfer), `TG_GOLFER=rig` (3D
-placeholder). Art wish list: docs/ART_ASSET_REQUESTS.md.
+placeholder). Art wish list: docs/ART_ASSET_REQUESTS.md. Character standard v2 (views, expressions, hands, feet; templates,
+importer, validator): docs/CHARACTER_STANDARD.md; artwork prompts: docs/ART_GENERATION_PROMPTS.md.
 
 ## Studio art (provisional)
 Drawn trees / bushes, graphite ground from the terrain swatches, and drawn golfers (Matthew; Sam as a second golfer)

@@ -39,7 +39,7 @@ def main():
         r = lm.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(f, cv2.COLOR_BGR2RGB)), int(n * 1000 / fps))
         pts = []
         if r.pose_landmarks:
-            pts = [[round(p.x * w, 1), round(p.y * h, 1), round(p.visibility, 3)] for p in r.pose_landmarks[0]]
+            pts = [[round(p.x * w, 1), round(p.y * h, 1), round(p.visibility, 3), round(p.z * w, 1)] for p in r.pose_landmarks[0]]   # z: depth, same scale as x
         frames.append(pts)
         if ov and n % 8 == 0 and pts:
             for a, b in EDGES:

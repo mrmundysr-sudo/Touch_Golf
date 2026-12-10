@@ -84,14 +84,15 @@ func _ready() -> void:
 	swing.cancelled.connect(_on_cancel)
 	_make_ball()
 	# golfers: skeletal 2D rig (default; TG_GOLFER=matthew2d / riley2d), drawn-frame fallback (TG_GOLFER=drawn /
-	# blue), placeholder 3D rig (TG_GOLFER=rig). All share one API.
+	# blue), placeholder 3D rig (TG_GOLFER=rig). A character.json path (res://...) loads any character package
+	# (e.g. the v2 TEST fixture on desktop). All share one API.
 	var gkind := OS.get_environment("TG_GOLFER")
 	if gkind == "rig":
 		golfer = TGGolfer.new()
 	elif gkind in ["drawn", "matthew", "blue"]:
 		golfer = TGDrawnGolfer.new("blue" if gkind == "blue" else "matthew")
 	else:
-		golfer = TGRigGolfer.new("riley" if gkind == "riley2d" else "matthew")
+		golfer = TGRigGolfer.new(gkind if gkind.begins_with("res://") else ("riley" if gkind == "riley2d" else "matthew"))
 	drawn = not (golfer is TGGolfer)       # drawn styles: face-on swing view, portrait reactions
 	add_child(golfer)
 	golfer.impact.connect(_on_impact)
@@ -220,6 +221,8 @@ func _golfer_kind() -> String:
 	return kind if kind != "wedge" else "iron"
 
 func _react(kind: String) -> void:
+	if golfer is TGRigGolfer:
+		(golfer as TGRigGolfer).react(kind)      # expression heads (characters with touch-character2d/2 expressions)
 	if drawn:
 		# reactions are still the drawn Matthew portraits (only he has reaction art); shown for the drawn golfer only
 		hud.show_reaction(TGDrawnGolfer.reaction_texture(kind) if golfer is TGDrawnGolfer else null, golfer.display_name())

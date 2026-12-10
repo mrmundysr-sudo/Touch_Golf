@@ -7,11 +7,35 @@ extends RefCounted
 ## * lead arm and prop (club) follow the data (forward kinematics);
 ## * trail hand is placed on the club grip by two-bone IK (both hands stay on the club);
 ## * feet are planted on the data's ankle targets by two-bone IK (no foot sliding beyond the reference's own steps);
-## * the torso and pelvis are squashed across by the measured turn ratios (2.5D body turn).
+## * the torso and pelvis are squashed across by the measured turn ratios (2.5D body turn) - or, for a character with
+##   three-quarter / side views (touch-character2d/2), switch to the drawn view for the measured yaw (mirrored when
+##   turned away from the target);
+## * separately drawn hands (v2) sit on the club from the wrist; separately drawn feet stay flat on the ground and the
+##   trail foot rolls onto its toe as its ankle rises after impact.
+
+const FRONT_MAX_YAW := 22.0       # |yaw| below this: front view
+const THREE_QUARTER_MAX_YAW := 60.0
 
 var lead := "l"           # lead side (right-handed golfer: left arm leads)
 var grip_offset := 0.06   # trail hand position along the club, fraction of its length
-var stats := {}           # last solve: hand_gap_px, foot positions (for tests)
+var stats := {}           # last solve: hand_gap_px, foot positions, views (for tests)
+
+static func view_for_yaw(yaw: float) -> String:
+	var a := absf(yaw)
+	return "front" if a < FRONT_MAX_YAW else ("three_quarter" if a < THREE_QUARTER_MAX_YAW else "side")
+
+## Pick the drawn view of torso / pelvis / head for the body's yaw. Returns the across-squash each still needs
+## (the measured turn ratio while the front view is shown; a drawn turned view already shows the turn).
+func _apply_views(c: TGCharacter2D, pose: Dictionary, tt: float, tp: float) -> Vector2:
+	var yt := float(pose.get("yaw_torso", 0.0))
+	var yp := float(pose.get("yaw_pelvis", yt))
+	# the head stays on the ball through the backswing and turns with the body after impact
+	var yh := yt * 0.25 if yt < 0.0 else yt
+	c.set_view("torso", view_for_yaw(yt), yt < 0.0)
+	c.set_view("pelvis", view_for_yaw(yp), yp < 0.0)
+	c.set_view("head", view_for_yaw(yh), yh < 0.0)
+	return Vector2(tt if c.current_view.get("torso", "front") == "front" else 1.0,
+		tp if c.current_view.get("pelvis", "front") == "front" else 1.0)
 
 ## Two-bone IK: returns the joint (elbow / knee) position for a chain root -> target with lengths a, b.
 ## `hint` picks between the two solutions (the one closer to the hint wins).
@@ -59,13 +83,14 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 	var tt := clampf(float(pose.turn_torso), 0.42, 1.05)
 	var tp := clampf(float(pose.turn_pelvis), 0.50, 1.05)
 	var hip := origin + Vector2(pose.root) * leg
+	var sq := _apply_views(c, pose, tt, tp)
 	# torso / spine (foreshortened when the golfer bends towards the camera)
 	var spine_deg: float = A.spine
 	var ls := clampf(float(Lr.get("spine", 1.0)), 0.6, 1.05)
 	var torso_len := c.bone_length("torso") * ls
 	var shoulder_c := hip + _dir(spine_deg) * torso_len
-	c.set_bone("hips", hip, deg_to_rad(90.0 + (spine_deg + 90.0) * 0.35), tp)
-	c.set_bone("torso", hip, deg_to_rad(spine_deg), tt, ls)
+	c.set_bone("hips", hip, deg_to_rad(90.0 + (spine_deg + 90.0) * 0.35), sq.y)
+	c.set_bone("torso", hip, deg_to_rad(spine_deg), sq.x, ls)
 	var rot := deg_to_rad(spine_deg + 90.0)
 	var sh_l := shoulder_c + Vector2((c.J("shoulder_l") - c.J("shoulder_c")).x * tt, 0).rotated(rot)
 	var sh_r := shoulder_c + Vector2((c.J("shoulder_r") - c.J("shoulder_c")).x * tt, 0).rotated(rot)
@@ -77,14 +102,29 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 	var club_deg: float = pose.prop
 	var grip := hands + _dir(club_deg) * c.prop_length() * grip_offset
 	var mid_x := shoulder_c.x
-	_solve_arm(c, "l", sh_l, hands, 0.97, mid_x)
-	var hand_r_actual := _solve_arm(c, "r", sh_r, grip, 0.86, mid_x)
-	# drawn hand position: end of the trail forearm part as actually laid out (should equal the grip)
-	hand_r_actual = c.part_end("forearm_r")
+	var hand_r_actual := grip
+	if c.separate("hand_l") and c.separate("hand_r"):
+		# v2: the forearm ends at the wrist, the drawn hand runs wrist -> grip and closes on the club
+		for side in ["l", "r"]:
+			var g: Vector2 = hands if side == "l" else grip
+			var sh: Vector2 = sh_l if side == "l" else sh_r
+			var hl := c.bone_length("hand_" + side)
+			var wrist := g + (sh - g).normalized() * hl
+			_solve_arm(c, side, sh, wrist, 0.97 if side == "l" else 0.86, mid_x)
+			c.set_bone("hand_" + side, wrist, (g - wrist).angle())
+		hand_r_actual = c.part_end("hand_r")
+	else:
+		_solve_arm(c, "l", sh_l, hands, 0.97, mid_x)
+		_solve_arm(c, "r", sh_r, grip, 0.86, mid_x)
+		# drawn hand position: end of the trail forearm part as actually laid out (should equal the grip)
+		hand_r_actual = c.part_end("forearm_r")
+		for side in ["l", "r"]:
+			c.set_bone("hand_" + side, c.part_end("forearm_" + side), 0.0)
 	c.set_prop(hands, deg_to_rad(club_deg))
 	var hand_l := hands
 	# legs: knee from the data (foreshortened thigh), ankle exactly on the data's planted target
 	var prot := deg_to_rad((spine_deg + 90.0) * 0.35)
+	var foot_roll := {"l": 0.0, "r": 0.0}
 	var ank := {"l": origin + Vector2(pose.ankle_l) * leg, "r": origin + Vector2(pose.ankle_r) * leg}
 	for side in ["l", "r"]:
 		var h: Vector2 = hip + Vector2((c.J("hip_" + side) - c.J("hip_c")).x * tp, (c.J("hip_" + side) - c.J("hip_c")).y).rotated(prot)
@@ -93,9 +133,26 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 		var t: Vector2 = ank[side]
 		var sl := knee.distance_to(t) / maxf(c.bone_length("shin_" + side), 1.0)
 		if sl > 1.06:
-			knee = two_bone(h, t, c.bone_length("thigh_" + side) * lt, c.bone_length("shin_" + side) * 1.04, knee)
+			# the foreshortened thigh cannot reach: lengthen it just enough, then bend the knee to the ankle
+			var th := c.bone_length("thigh_" + side)
+			var sh := c.bone_length("shin_" + side) * 1.04
+			lt = clampf(maxf(lt, (h.distance_to(t) - sh) / maxf(th, 1.0) + 0.01), 0.4, 1.05)
+			knee = two_bone(h, t, th * lt, sh, knee)
 			sl = knee.distance_to(t) / maxf(c.bone_length("shin_" + side), 1.0)
 		c.set_bone("thigh_" + side, h, (knee - h).angle(), 1.0, h.distance_to(knee) / maxf(c.bone_length("thigh_" + side), 1.0))
-		c.set_bone("shin_" + side, knee, (t - knee).angle(), 1.0, clampf(sl, 0.4, 1.1))
+		# a separately drawn foot hangs at the ankle, so the shin must end exactly there
+		c.set_bone("shin_" + side, knee, (t - knee).angle(), 1.0, clampf(sl, 0.4, 1.25 if c.separate("foot_" + side) else 1.1))
+		# foot: flat on the ground (its rest direction); the trail foot rolls onto the toe as its ankle rises
+		var rest := (c.J("toe_" + side) - c.J("ankle_" + side)).angle()
+		var rise := maxf(ank.l.y - t.y, 0.0) if side == "r" else 0.0
+		var roll := asin(clampf(rise / maxf(c.bone_length("foot_" + side), 1.0), 0.0, 0.9))
+		if absf(cos(rest)) < 0.5:
+			# a foot drawn from the front (toe towards the camera): rolling onto the toe lifts the heel towards the
+			# viewer, which reads as the shoe getting shorter, with a slight tip towards the target
+			c.set_bone("foot_" + side, t, rest - roll * 0.25, 1.0, lerpf(1.0, 0.6, roll / asin(0.9)))
+		else:
+			c.set_bone("foot_" + side, t, rest + (roll if cos(rest) < 0.0 else -roll))
+		foot_roll[side] = rad_to_deg(roll)
 	stats = {"hand_gap_px": hand_r_actual.distance_to(grip), "ankle_l": ank.l, "ankle_r": ank.r,
-		"club_tip": hand_l + _dir(club_deg) * c.prop_length(), "hand_l": hand_l, "grip": grip}
+		"club_tip": hand_l + _dir(club_deg) * c.prop_length(), "hand_l": hand_l, "grip": grip,
+		"views": c.current_view.duplicate(), "foot_roll": foot_roll}

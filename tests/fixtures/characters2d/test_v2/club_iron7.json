@@ -1,0 +1,15 @@
+{
+ "format": "touch-prop2d/1",
+ "id": "iron7",
+ "texture": "club_iron7.png",
+ "pivot": [
+  85,
+  40
+ ],
+ "tip": [
+  85,
+  990
+ ],
+ "length_m": 0.95,
+ "z": 9
+}

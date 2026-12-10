@@ -12,8 +12,9 @@ signal swing_finished
 
 const SHADER := preload("res://shaders/drawn_character.gdshader")
 const MOTION := "res://assets/motion/full_swing.json"
-const VP := Vector2i(1150, 1000)
-const GROUND_MARGIN := 42.0
+const VIEW_M := Vector2(4.225, 3.674)   # the area the card shows, metres
+const RENDER_PPM := 360.0              # render resolution cap: large (v2, 1600 px) characters are drawn scaled down
+const GROUND_MARGIN_M := 0.154
 const BACKSWING_FOLLOW := 14.0     # how quickly the pose follows the player's pull
 const DOWNSWING_SPEED := 3.4       # x the reference's timing (it is recorded slowly)
 const FOLLOW_SPEED := 2.2
@@ -25,7 +26,9 @@ var motion: TGMotion2D
 var solver := TGPoseSolver2D.new()
 var viewport: SubViewport
 var card: MeshInstance3D
-var origin := Vector2.ZERO       # rig hip-centre (address) in viewport pixels
+var origin := Vector2.ZERO       # rig hip-centre (address) in character pixels
+var render_scale := 1.0          # character pixels -> viewport pixels
+var VP := Vector2i(1150, 1000)
 var frame := 0.0
 var _target := 0.0
 var _playing := false
@@ -41,21 +44,32 @@ func display_name() -> String:
 
 func _ready() -> void:
 	motion = TGMotion2D.load_file(MOTION)
+	character = TGCharacter2D.new()
+	var path := character_id if character_id.begins_with("res://") else "res://assets/characters2d/%s/character.json" % character_id
+	var probe := FileAccess.get_file_as_string(path)
+	var ppm := float((JSON.parse_string(probe) as Dictionary).get("pixels_per_metre", 272.22)) if probe != "" else 272.22
+	render_scale = minf(1.0, RENDER_PPM / ppm)
+	var rppm := ppm * render_scale
+	VP = Vector2i(roundi(VIEW_M.x * rppm), roundi(VIEW_M.y * rppm))
 	viewport = SubViewport.new()
 	viewport.size = VP
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.disable_3d = true
 	add_child(viewport)
-	character = TGCharacter2D.new()
 	viewport.add_child(character)
-	character.load_character("res://assets/characters2d/%s/character.json" % character_id)
+	character.scale = Vector2(render_scale, render_scale)
+	character.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	character.load_character(path)
 	# place the rig: feet on the ground line; the club head at address on the card's centre (= the 3D ball)
-	origin = Vector2(VP.x * 0.5, VP.y - GROUND_MARGIN - character.J("sole_l").y)
+	var vp_c := Vector2(VP) / render_scale          # viewport size in character pixels
+	var margin := GROUND_MARGIN_M * character.px_per_m
+	origin = Vector2(vp_c.x * 0.5, vp_c.y - margin - character.J("sole_l").y)
 	frame = motion.marker("address")
 	_target = frame
 	solver.apply(character, motion.sample(frame), origin)
-	origin.x += VP.x * 0.5 - solver.stats.club_tip.x
+	origin.x += vp_c.x * 0.5 - solver.stats.club_tip.x
+	character.set_expression("neutral")
 	_pose()
 	card = MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -67,9 +81,8 @@ func _ready() -> void:
 	mat.set_shader_parameter("frame_tex", viewport.get_texture())
 	mat.set_shader_parameter("recolor", false)
 	card.material_override = mat
-	var ppm := character.px_per_m
-	card.scale = Vector3(VP.x / ppm, VP.y / ppm, 1.0)
-	card.position = Vector3(0, -GROUND_MARGIN / ppm, 0)
+	card.scale = Vector3(VP.x / rppm, VP.y / rppm, 1.0)
+	card.position = Vector3(0, -GROUND_MARGIN_M, 0)
 	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(card)
 
@@ -101,6 +114,7 @@ func set_club(kind: String) -> void:
 
 func address(kind: String) -> void:
 	club_kind = kind
+	character.set_expression("focused")
 	_playing = false
 	_target = motion.marker("address")
 	frame = _target
@@ -128,20 +142,27 @@ func swing() -> void:
 		frame = lerpf(motion.marker("impact") - 8.0, top, clampf(t, 0.0, 1.0))
 		_top_limit = frame
 
+const REACTION_EXPRESSION := {"thinking": "focused", "holed": "cheering", "great": "happy", "good": "happy",
+	"bad": "disappointed", "surprised": "surprised", "meh": "neutral"}
+
+## Show the expression for a game reaction (no-op for characters without expression heads).
+func react(kind: String) -> void:
+	character.set_expression(REACTION_EXPRESSION.get(kind, "neutral"))
+
 func watch() -> void:
-	pass
+	character.set_expression("neutral")
 
 func celebrate() -> void:
-	pass
+	character.set_expression("cheering" if character.expressions.has("cheering") else "happy")
 
 func frustrated() -> void:
-	pass
+	character.set_expression("disappointed")
 
 func walk() -> void:
-	pass
+	character.set_expression("neutral")
 
 func stand() -> void:
-	pass
+	character.set_expression("neutral")
 
 ## The card stands just behind the ball, centred on it (the rig is shifted so its club head is at the centre).
 func place_at(ball: Vector3, target_dir: Vector3, ground_h: float) -> void:

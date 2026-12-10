@@ -5,7 +5,15 @@ animation - no new animation frames per character. Proven here with one full gol
 characters (Matthew, Riley) playing the **identical** motion file.
 
 Status (9 Dec 2026): one animation (full swing, face-on). Default golfer in the game. Fallbacks kept:
-`TG_GOLFER=drawn` (drawn-frame golfer), `TG_GOLFER=rig` (3D placeholder). `TG_GOLFER=riley2d` plays as Riley.
+`TG_GOLFER=drawn` (drawn-frame golfer), `TG_GOLFER=rig` (3D placeholder). `TG_GOLFER=riley2d` plays as Riley;
+`TG_GOLFER=res://.../character.json` loads any package (desktop testing, e.g. the v2 TEST fixture).
+
+**Rig v2 (this update)** - the character format and runtime for high-quality, multi-view characters:
+`touch-character2d/2` with three-quarter / side views of torso, pelvis and head chosen from the measured body yaw,
+expression heads, separate hands (wrist -> grip, closed on the club) and feet (flat, trail foot rolls after impact),
+props scaled to their real length, large (1600 px) art rendered with mipmaps. The standard, templates, importer and
+validator: **docs/CHARACTER_STANDARD.md**. v1 characters (Matthew, Riley) load unchanged and look the same.
+The new Matthew artwork is not drawn yet: docs/ART_GENERATION_PROMPTS.md is the request.
 
 ## Three independent layers
 
@@ -20,8 +28,10 @@ Another Touch game reuses `rig2d/` + any character asset + its own motion files;
 
 ## Skeleton `humanoid2d/1`
 
-Bones (parent): hips (root), torso (hips), head (torso), upper_arm_l / forearm_l (torso / upper_arm_l),
-upper_arm_r / forearm_r, thigh_l / shin_l (hips / thigh_l), thigh_r / shin_r. A prop (club) attaches to the hands.
+Bones (parent): hips (root), torso (hips), head (torso), upper_arm_l / forearm_l / hand_l (torso / upper_arm_l /
+forearm_l), upper_arm_r / forearm_r / hand_r, thigh_l / shin_l / foot_l (hips / thigh_l / shin_l), thigh_r / shin_r /
+foot_r. A prop (club) attaches to the hands. Hand and foot bones are new in v2; a v1 character simply has no art on
+them (its forearm includes the hand, its shin the foot).
 `_l` = the character's left side (seen on the right of a front view); for a right-handed golfer the left arm leads.
 
 ## Character asset `touch-character2d/1` (what Touch Character Studio exports)
@@ -54,8 +64,9 @@ assets/characters2d/<id>/
 Per frame (24 fps here): global screen-space angle of each bone (degrees; 0 = right, 90 = down; face-on view),
 `lengths` (on-screen length / full length: foreshortening of limbs that point at / away from the camera), `hands`
 (where the hands are), `root` (hip centre), `ankle_l` / `ankle_r` (planted feet), `turn_torso` / `turn_pelvis`
-(width ratios = body turn, drawn as horizontal squash), `club` (prop angle) and `markers` (address, takeaway, top,
-impact, finish). Positions are normalised by the reference's leg length, so they scale to any character.
+(width ratios = body turn, drawn as horizontal squash), `yaw_torso` / `yaw_pelvis` (signed body yaw in degrees,
+- = turned away from the target, + = towards it; selects the drawn view in v2), `club` (prop angle) and `markers`
+(address, takeaway, top, impact, finish). The yaw channels are optional (older files: front view only). Positions are normalised by the reference's leg length, so they scale to any character.
 
 ## Retargeting and constraints (TGPoseSolver2D)
 
@@ -80,22 +91,31 @@ impact, finish). Positions are normalised by the reference's leg length, so they
 Game timing (fun over realism): backswing follows the player's pull; downswing 3.4x and follow-through 2.2x the
 reference (which is recorded slowly); `impact` fires as the motion crosses the impact marker and launches the 3D ball.
 
+Yaw (tools/motion/build_animation.py): magnitude from the measured shoulder / hip width ratio (acos), sign by swing
+phase (away before the top, towards after impact, blended between), smoothed, held at its maximum after impact
+(the finish stays turned). MediaPipe's depth for this was too noisy to use directly.
+
 ## Tests
 
-`tests/test_rig2d.gd` (headless): both characters load; trail hand on the grip in every frame; lead foot planted
-through impact; club back at the ball at impact; same normalised impact position for both characters from one file.
-`tools/rig_preview.gd` (key-frame sheet), `tools/rig_movie.gd` (side-by-side swing, recordable).
+`tests/test_rig2d.gd` (headless, 21 checks): both v1 characters load; trail hand on the grip in every frame; lead
+foot planted through impact; club back at the ball at impact; same normalised impact position for both characters
+from one file. v2 with the flat-shape TEST fixture (`tests/fixtures/characters2d/test_v2`): both drawn hands end on
+the club, torso passes front -> three-quarter -> side, mirrored in the backswing and facing the target at the finish,
+lead foot flat and planted, trail foot rolls only after impact, shins end on the feet, expressions swap.
+`tools/rig_preview.gd` (key-frame sheet, `--chars=`), `tools/rig_movie.gd` (side-by-side swing, recordable),
+`tools/rig_game_capture.gd` (the real game: key poses, putting stance, reaction).
 
 ## Known limitations of the proof of concept
 
 * Body parts come from the studio's small T-pose (about 290 px tall) upscaled 2x: soft, and the white joint markers
   painted on it were removed by inpainting (faint smudges remain). Proper part art would fix this
   (docs/ART_ASSET_REQUESTS.md).
-* Front-view parts only: the body turn is shown by squashing torso / pelvis width; at the finish (body side-on)
-  this reads as a flattened front view. Side / three-quarter part views would improve the finish.
-* The shin part includes the foot, so the foot tilts with the shin.
+* Matthew and Riley are still v1 (front-view parts only): their body turn is shown by squashing torso / pelvis
+  width, and the shin part includes the foot. The v2 runtime that fixes both is in place and tested with the TEST
+  fixture; it needs the v2 artwork (docs/ART_GENERATION_PROMPTS.md).
+* The validator flags Riley's head (cut from a sheet cell, touches its image border) - a known provisional asset.
 * Riley = Matthew's body parts recoloured + a head from the heads sheet + wider shoulders / hips: distinct, but not
   a fully different drawn body yet.
 * Only the full swing; putts and chips play the same motion with a shorter backswing / follow-through.
-  Reactions (drawn portraits) are not shown for the skeletal golfers yet.
+  Reactions are shown as expression heads for v2 characters; v1 characters have one head.
 * Not tested on a phone.
