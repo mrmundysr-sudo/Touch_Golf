@@ -14,6 +14,10 @@ ground textures; its production readiness and licensing are the studio's to conf
 Everything else (course generator, terrain, shaders, pencil texture, golfer rig and poses, HUD, tests, tools) is
 original Mundy Morning Studios code written for this project.
 
+Development tools only (not shipped): MediaPipe Pose (Apache-2.0, Google) and its pose_landmarker model, run
+offline to measure the studio's reference videos (tools/motion/track_video.py); OpenCV, NumPy, SciPy, Pillow
+(BSD / MIT-style) in the art and motion scripts.
+
 Not used (evaluated): Terrain3D (MIT) - not needed for one hole; Jolt (MIT, built into Godot 4.4+) - the ball is
 simulated analytically against the height field; Phantom Camera (MIT) - a 150-line camera rig was simpler.
 They remain options; see docs/ARCHITECTURE.md.

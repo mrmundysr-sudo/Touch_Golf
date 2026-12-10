@@ -1,0 +1,219 @@
+{
+ "format": "touch-character2d/1",
+ "id": "matthew",
+ "name": "Matthew",
+ "skeleton": "humanoid2d/1",
+ "height_m": 1.8,
+ "pixels_per_metre": 272.22,
+ "view": "front",
+ "joints": {
+  "hip_c": [
+   0.0,
+   0.0
+  ],
+  "shoulder_c": [
+   0.0,
+   -128.0
+  ],
+  "neck": [
+   0.0,
+   -136.0
+  ],
+  "head_top": [
+   0.0,
+   -242.0
+  ],
+  "shoulder_r": [
+   -62.0,
+   -128.0
+  ],
+  "elbow_r": [
+   -126.0,
+   -128.0
+  ],
+  "hand_r": [
+   -258.0,
+   -122.0
+  ],
+  "shoulder_l": [
+   60.0,
+   -128.0
+  ],
+  "elbow_l": [
+   124.0,
+   -128.0
+  ],
+  "hand_l": [
+   258.0,
+   -122.0
+  ],
+  "hip_r": [
+   -30.0,
+   8.0
+  ],
+  "knee_r": [
+   -48.0,
+   110.0
+  ],
+  "ankle_r": [
+   -68.0,
+   200.0
+  ],
+  "sole_r": [
+   -68.0,
+   246.0
+  ],
+  "hip_l": [
+   30.0,
+   8.0
+  ],
+  "knee_l": [
+   46.0,
+   112.0
+  ],
+  "ankle_l": [
+   64.0,
+   204.0
+  ],
+  "sole_l": [
+   64.0,
+   248.0
+  ]
+ },
+ "parts": {
+  "pelvis": {
+   "texture": "pelvis.png",
+   "pivot": [
+    64.0,
+    30.0
+   ],
+   "tip": [
+    64.0,
+    106.0
+   ],
+   "z": 2
+  },
+  "torso": {
+   "texture": "torso.png",
+   "pivot": [
+    74.0,
+    154.0
+   ],
+   "tip": [
+    74.0,
+    26.0
+   ],
+   "z": 3
+  },
+  "head": {
+   "texture": "head.png",
+   "pivot": [
+    48.0,
+    118.0
+   ],
+   "tip": [
+    48.0,
+    12.0
+   ],
+   "z": 6
+  },
+  "thigh_r": {
+   "texture": "thigh_r.png",
+   "pivot": [
+    52.0,
+    22.0
+   ],
+   "tip": [
+    34.0,
+    124.0
+   ],
+   "z": 1
+  },
+  "shin_r": {
+   "texture": "shin_r.png",
+   "pivot": [
+    70.0,
+    16.0
+   ],
+   "tip": [
+    50.0,
+    106.0
+   ],
+   "z": 0
+  },
+  "thigh_l": {
+   "texture": "thigh_l.png",
+   "pivot": [
+    36.0,
+    22.0
+   ],
+   "tip": [
+    52.0,
+    126.0
+   ],
+   "z": 1
+  },
+  "shin_l": {
+   "texture": "shin_l.png",
+   "pivot": [
+    32.0,
+    18.0
+   ],
+   "tip": [
+    50.0,
+    110.0
+   ],
+   "z": 0
+  },
+  "upper_arm_r": {
+   "texture": "upper_arm_r.png",
+   "pivot": [
+    80.0,
+    26.0
+   ],
+   "tip": [
+    16.0,
+    26.0
+   ],
+   "z": 4
+  },
+  "forearm_r": {
+   "texture": "forearm_r.png",
+   "pivot": [
+    180.0,
+    22.0
+   ],
+   "tip": [
+    36.0,
+    28.0
+   ],
+   "z": 5
+  },
+  "upper_arm_l": {
+   "texture": "upper_arm_l.png",
+   "pivot": [
+    12.0,
+    26.0
+   ],
+   "tip": [
+    76.0,
+    26.0
+   ],
+   "z": 7
+  },
+  "forearm_l": {
+   "texture": "forearm_l.png",
+   "pivot": [
+    14.0,
+    22.0
+   ],
+   "tip": [
+    160.0,
+    28.0
+   ],
+   "z": 8
+  }
+ },
+ "club": "../shared/club_iron.json",
+ "notes": "Parts cut from the studio T-pose reference."
+}

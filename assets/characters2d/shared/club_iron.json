@@ -1,0 +1,12 @@
+{
+ "texture": "club_iron.png",
+ "pivot": [
+  28.5,
+  55.8
+ ],
+ "tip": [
+  391.0,
+  55.8
+ ],
+ "grip_trail": 0.06
+}

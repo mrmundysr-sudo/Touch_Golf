@@ -1,0 +1,57 @@
+{
+ "_note": "Hand-placed keys read from protractor crops of 01_full_swing_face_on.mp4 (captures from tools/motion). Club angle: screen space, 0 = right, 90 = down, unwrapped (backswing increases, downswing decreases). Automated shaft search was unreliable, so every club frame is interpolated from these keys.",
+ "address_frame": 8,
+ "takeaway_frame": 30,
+ "top_frame": 100,
+ "impact_frame": 130,
+ "finish_frame": 184,
+ "club": {
+  "0": 62,
+  "24": 65,
+  "40": 115,
+  "48": 168,
+  "56": 201,
+  "64": 240,
+  "72": 275,
+  "80": 322,
+  "88": 345,
+  "96": 348,
+  "104": 345,
+  "112": 321,
+  "116": 280,
+  "120": 225,
+  "124": 183,
+  "128": 105,
+  "130": 64,
+  "132": 43,
+  "136": 0,
+  "144": -96,
+  "152": -153,
+  "160": -177,
+  "176": -315,
+  "192": -320
+ },
+ "club_unreliable": [
+  [
+   0,
+   192
+  ]
+ ],
+ "hands": {
+  "120": [
+   -0.5416,
+   -0.1052
+  ]
+ },
+ "hands_interpolate": [
+  [
+   112,
+   120
+  ],
+  [
+   120,
+   128
+  ]
+ ],
+ "_note_hands": "Hands at frame 120 placed by hand (tracker kept the lost lead wrist); 113-127 interpolated through it."
+}
