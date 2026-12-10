@@ -92,7 +92,15 @@ func _ready() -> void:
 	elif gkind in ["drawn", "matthew", "blue"]:
 		golfer = TGDrawnGolfer.new("blue" if gkind == "blue" else "matthew")
 	else:
-		golfer = TGRigGolfer.new(gkind if gkind.begins_with("res://") else ("riley" if gkind == "riley2d" else "matthew"))
+		# res://.../character.json, rig:<id> (any package in assets/characters2d), riley2d, default matthew
+		var cid := "matthew"
+		if gkind.begins_with("res://"):
+			cid = gkind
+		elif gkind.begins_with("rig:"):
+			cid = gkind.substr(4)
+		elif gkind == "riley2d":
+			cid = "riley"
+		golfer = TGRigGolfer.new(cid)
 	drawn = not (golfer is TGGolfer)       # drawn styles: face-on swing view, portrait reactions
 	add_child(golfer)
 	golfer.impact.connect(_on_impact)

@@ -11,6 +11,8 @@ signal impact
 signal swing_finished
 
 const SHADER := preload("res://shaders/drawn_character.gdshader")
+const OVERLAY_SHADER := preload("res://shaders/character_overlay.gdshader")
+const OVERLAY_MAX_DIST := 9.0      # metres: beyond this (camera following the ball) the overlay hides
 const MOTION := "res://assets/motion/full_swing.json"
 const VIEW_M := Vector2(4.225, 3.674)   # the area the card shows, metres
 const RENDER_PPM := 360.0              # render resolution cap: large (v2, 1600 px) characters are drawn scaled down
@@ -26,6 +28,11 @@ var motion: TGMotion2D
 var solver := TGPoseSolver2D.new()
 var viewport: SubViewport
 var card: MeshInstance3D
+## The character is shown as a 2D overlay placed exactly over its 3D card (crisp, anti-aliased, not re-inked by the
+## paper post pass); the card itself only casts the shadow. TG_CARD_OVERLAY=0 shows the card instead.
+var use_overlay := OS.get_environment("TG_CARD_OVERLAY") != "0"
+var overlay_layer: CanvasLayer
+var overlay: TextureRect
 var origin := Vector2.ZERO       # rig hip-centre (address) in character pixels
 var render_scale := 1.0          # character pixels -> viewport pixels
 var VP := Vector2i(1150, 1000)
@@ -67,8 +74,7 @@ func _ready() -> void:
 	origin = Vector2(vp_c.x * 0.5, vp_c.y - margin - character.J("sole_l").y)
 	frame = motion.marker("address")
 	_target = frame
-	solver.apply(character, motion.sample(frame), origin)
-	origin.x += vp_c.x * 0.5 - solver.stats.club_tip.x
+	_center_on_club()
 	character.set_expression("neutral")
 	_pose()
 	card = MeshInstance3D.new()
@@ -85,9 +91,53 @@ func _ready() -> void:
 	card.position = Vector3(0, -GROUND_MARGIN_M, 0)
 	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(card)
+	if use_overlay:
+		card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		overlay_layer = CanvasLayer.new()
+		overlay_layer.layer = -1          # above the paper post pass (-2), below the HUD
+		overlay = TextureRect.new()
+		overlay.texture = viewport.get_texture()
+		overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		overlay.stretch_mode = TextureRect.STRETCH_SCALE
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var om := ShaderMaterial.new()
+		om.shader = OVERLAY_SHADER
+		overlay.material = om
+		overlay_layer.add_child(overlay)
+		add_child(overlay_layer)
+
+## Shift the rig so the club head at address is on the card's centre (= the 3D ball); again after a club change.
+func _center_on_club() -> void:
+	solver.apply(character, motion.sample(motion.marker("address")), origin)
+	origin.x += (Vector2(VP) / render_scale).x * 0.5 - solver.stats.club_tip.x
 
 func _pose() -> void:
 	solver.apply(character, motion.sample(frame), origin)
+
+## Place the overlay over the card's on-screen rectangle (the card turns to face the camera about the vertical axis).
+func _place_overlay() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var show := is_visible_in_tree() and cam != null
+	if show:
+		var base := card.global_position
+		show = not cam.is_position_behind(base) and cam.global_position.distance_to(base) < OVERLAY_MAX_DIST
+		if show:
+			var to_cam := cam.global_position - base
+			to_cam.y = 0.0
+			var right := Vector3.UP.cross(to_cam.normalized() + Vector3(1e-4, 0, 0)).normalized()
+			var w := card.scale.x
+			var h := card.scale.y
+			var bl := cam.unproject_position(base - right * w * 0.5)
+			var br := cam.unproject_position(base + right * w * 0.5)
+			var tc := cam.unproject_position(base + Vector3.UP * h)
+			var bc := (bl + br) * 0.5
+			var sw := bl.distance_to(br)
+			var sh := bc.distance_to(tc)
+			# the overlay lives in the canvas (stretch) space; unproject gives viewport pixels of the same space
+			overlay.position = Vector2(bc.x - sw * 0.5, tc.y)
+			overlay.size = Vector2(sw, sh)
+	overlay.visible = show
 
 func _process(delta: float) -> void:
 	var m := motion
@@ -107,13 +157,20 @@ func _process(delta: float) -> void:
 	else:
 		frame = lerpf(frame, _target, 1.0 - exp(-BACKSWING_FOLLOW * delta))
 	_pose()
+	if overlay:
+		_place_overlay()
 
 # ---------------------------------------------------------------- API shared with TGGolfer / TGDrawnGolfer
+const PROP_FOR_KIND := {"wood": "driver", "driver": "driver", "iron": "iron", "chip": "wedge", "wedge": "wedge",
+	"putter": "putter"}
+
 func set_club(kind: String) -> void:
 	club_kind = kind
+	if character and character.use_prop(PROP_FOR_KIND.get(kind, "iron")) and viewport:
+		_center_on_club()
 
 func address(kind: String) -> void:
-	club_kind = kind
+	set_club(kind)
 	character.set_expression("focused")
 	_playing = false
 	_target = motion.marker("address")

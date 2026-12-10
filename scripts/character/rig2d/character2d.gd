@@ -42,11 +42,15 @@ var holders := {}           # part name -> Node2D aligned with the bone (scaling
 var view_sprites := {}      # part name -> {view: Sprite2D}
 var part_rest_angle := {}   # part -> {view: angle of pivot->tip in that texture (rad)}
 var has_part := {}          # part name -> bool
+var base_z := {}            # part -> draw order from the asset
+var view_data := {}         # part -> {view: the asset entry (texture, pivot, tip, z and optional extras)}
 var current_view := {}      # part -> view shown
 var expressions := {}       # name -> {texture, pivot, tip} (front head)
 var expression := "neutral"
 var prop: Sprite2D
 var prop_info := {}
+var prop_paths := {}        # prop name -> json path ("club", "driver", "iron", "wedge", "putter"...)
+var prop_name := ""
 var _dir := ""
 var _flip := {}             # part -> mirrored
 
@@ -73,9 +77,13 @@ func load_character(path: String) -> bool:
 	if d.has("expressions"):
 		for e in d.expressions:
 			expressions[e] = d.expressions[e]
+	for k in d.get("props", {}):
+		prop_paths[k] = _dir.path_join(str(d.props[k]))
 	var club = d.get("club", d.get("props", {}).get("club", ""))
 	if str(club) != "":
-		_load_prop(_dir.path_join(str(club)))
+		prop_paths["club"] = _dir.path_join(str(club))
+		_load_prop(prop_paths["club"])
+		prop_name = "club"
 	return true
 
 ## v1 had no wrists / grips / toes / crotch: the forearm ran to the hand, the shin to the ankle.
@@ -131,18 +139,21 @@ func _build(parts: Dictionary) -> void:
 		bones[b].add_child(holder)
 		holders[pn] = holder
 		view_sprites[pn] = {}
+		view_data[pn] = {}
 		part_rest_angle[pn] = {}
 		has_part[pn] = parts.has(pn)
 		if not parts.has(pn):
 			continue
 		for v in parts[pn].views:
 			var e: Dictionary = parts[pn].views[v]
+			view_data[pn][v] = e
 			var spr := _make_sprite(e, pn + "_" + v)
 			holder.add_child(spr)
 			view_sprites[pn][v] = spr
 			part_rest_angle[pn][v] = (Vector2(e.tip[0], e.tip[1]) - Vector2(e.pivot[0], e.pivot[1])).angle()
 			spr.rotation = -part_rest_angle[pn][v]
 			spr.visible = v == "front"
+			base_z[pn] = int(e.z)
 		current_view[pn] = "front"
 
 func _make_sprite(e: Dictionary, n: String) -> Sprite2D:
@@ -157,6 +168,9 @@ func _make_sprite(e: Dictionary, n: String) -> Sprite2D:
 
 ## Show a part from `view` (front / three_quarter / side), mirrored if `mirror` (views are drawn facing the target,
 ## i.e. screen right in the face-on swing view). Falls back to the nearest available view.
+func is_mirrored(part: String) -> bool:
+	return _flip.get(part, false)
+
 func set_view(part: String, view: String, mirror: bool) -> void:
 	var sprs: Dictionary = view_sprites.get(part, {})
 	if sprs.is_empty():
@@ -170,6 +184,12 @@ func set_view(part: String, view: String, mirror: bool) -> void:
 		(sprs[k] as Sprite2D).visible = k == v
 	current_view[part] = v
 	_flip[part] = mirror and v != "front"
+
+## Draw a part at another depth (e.g. the far arm behind the torso in a turned view); z < 0 restores the asset's.
+func set_part_z(part: String, z: int) -> void:
+	var zz: int = base_z.get(part, 0) if z < 0 else z
+	for v in view_sprites.get(part, {}):
+		(view_sprites[part][v] as Sprite2D).z_index = zz
 
 ## Swap the front head drawing for an expression (neutral / focused / happy / cheering / disappointed / surprised).
 func set_expression(name: String) -> void:
@@ -223,13 +243,23 @@ func part_end(part: String) -> Vector2:
 	var holder: Node2D = holders[part]
 	return (_chain_xf(bones[b]) * holder.transform) * Vector2(bone_length(b), 0)
 
+## Switch the held prop (e.g. "driver", "putter") if the character lists it; returns whether it changed.
+func use_prop(name: String) -> bool:
+	if name == prop_name or not prop_paths.has(name):
+		return false
+	_load_prop(prop_paths[name])
+	prop_name = name
+	return true
+
 func _load_prop(json_path: String) -> void:
 	var f := FileAccess.open(json_path, FileAccess.READ)
 	if f == null:
 		return
 	prop_info = JSON.parse_string(f.get_as_text())
-	prop = Sprite2D.new()
-	prop.name = "prop_club"
+	if prop == null:
+		prop = Sprite2D.new()
+		prop.name = "prop_club"
+		add_child(prop)
 	prop.texture = load(json_path.get_base_dir().path_join(str(prop_info.texture)))
 	prop.centered = false
 	var pivot := Vector2(prop_info.pivot[0], prop_info.pivot[1])
@@ -243,7 +273,6 @@ func _load_prop(json_path: String) -> void:
 	prop.z_as_relative = false
 	# the art may be drawn in any direction (standard: shaft vertical, grip at the top): pivot -> tip becomes +x
 	prop.set_meta("rest_angle", (tip - pivot).angle())
-	add_child(prop)
 
 func prop_length() -> float:
 	if prop == null:

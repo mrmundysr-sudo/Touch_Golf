@@ -1,0 +1,15 @@
+{
+ "format": "touch-prop2d/1",
+ "id": "wedge",
+ "texture": "wedge.png",
+ "pivot": [
+  23.1,
+  43.0
+ ],
+ "tip": [
+  23.1,
+  948.0
+ ],
+ "length_m": 0.905,
+ "z": 10
+}

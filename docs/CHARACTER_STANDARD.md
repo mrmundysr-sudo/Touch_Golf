@@ -23,6 +23,10 @@ ankle_l (100,700), toe_l (100,745), sole_l (100,750); `_r` mirrors x.
 A taller, shorter, broader or slimmer character keeps the format and changes these joints: bone lengths come from
 the joints, so the same motion fits any body.
 
+Characters may define **their own joints** (proportions) and **draw order** - Matthew v2 does (from his A-pose).
+Bone lengths always come from the character's joints, so the importer scales every part so that its pivot -> tip
+matches its own bone.
+
 ## 2. Parts
 
 Every part is drawn **upright as it hangs on the standing figure**, on a canvas of exactly this size, with its pivot
@@ -36,7 +40,7 @@ Templates for each part and view: `docs/character_standard/templates/<view>__<pa
 | 3 | pelvis | front, three_quarter, side | 360x260 | 180,70 | 180,165 | 95 | 3 | belt and trousers from the waist to the top of the thighs |
 | 4 | upper_arm_l | front | 170x400 | 85,60 | 85,341 | 281 | 7 | left sleeve and upper arm, rounded at both ends |
 | 5 | forearm_l | front | 150x340 | 75,50 | 75,290 | 240 | 8 | left forearm to the wrist, **no hand** |
-| 6 | hand_l | front | 150x200 | 75,45 | 75,140 | 95 | 10 | left hand (glove) **closed around a vertical grip**, grip not drawn |
+| 6 | hand_l | front | 150x200 | 75,45 | 75,140 | 95 | 10 | left hand (glove) **closed around a vertical grip**, grip not drawn; pivot = wrist end, tip = the far end **along the grip axis** (the runtime lays the hand along the club shaft) |
 | 7 | upper_arm_r | front | 170x400 | 85,60 | 85,341 | 281 | 5 | right sleeve and upper arm |
 | 8 | forearm_r | front | 150x340 | 75,50 | 75,290 | 240 | 6 | right forearm to the wrist, no hand |
 | 9 | hand_r | front | 150x200 | 75,45 | 75,140 | 95 | 11 | right hand (bare) closed around a vertical grip |
@@ -113,7 +117,8 @@ with front views only.
 | Step | Tool |
 |---|---|
 | Templates, assembly guide, TEST fixture | `tools/character/make_templates.py templates|guide|fixture` |
-| Artwork -> package (background removal, alignment, scale, never upscales) | `tools/character/import_parts.py <art_dir> <out> --id --name` |
+| Raw generated art -> corrected parts (recipe: background / checkerboard removal, mirror, erase, fade, patch, colour match, pivots, joints) | `tools/character/prep_art.py <recipe.json> <raw_dir> <out>`; `--grid` for measuring |
+| Artwork -> package (alignment, scale, never upscales) | `tools/character/import_parts.py <art_dir> <out> --id --name` |
 | File checks | `tools/character/validate_character.py <package> [--strict]` |
 | Reference sheet of a package (assembled + exploded) | `tools/character/make_templates.py guide <png> <package>` |
 | Runtime checks | `tests/test_rig2d.gd` (fixture: views, mirroring, expressions, hands, feet) |
@@ -130,6 +135,7 @@ Validation requirements a package must pass before it ships:
    knees, ankles; view switches read as a turn, not a pop; consistent line weight and shading across parts.
 4. Owner sign-off on the art.
 
-Rendering: v2 characters are drawn at 1600 px and scaled to the game's render resolution (`TGRigGolfer.RENDER_PPM`,
+Rendering: in Touch Golf the character is shown as a 2D overlay matched to its 3D card (crisp, anti-aliased,
+not affected by the post pass). v2 characters are drawn at 1600 px and scaled to the game's render resolution (`TGRigGolfer.RENDER_PPM`,
 360 px/m) with mipmapped textures (the importer writes `.import` files with mipmaps on), so the source detail is
 kept without aliasing.

@@ -1,0 +1,48 @@
+name: tests
+# Desktop regression suite (headless Godot + a real-input play-through under a virtual display).
+# No mobile build here: APKs are built from a verified commit and published as GitHub Release assets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSfL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && rm godot.zip
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import || true
+      - name: Script check
+        run: tools/check_scripts.sh ~/godot/godot
+      - name: Unit tests (physics, course, clubs, skeletal characters)
+        run: |
+          set -e
+          for t in test_physics test_course test_clubs test_rig2d; do
+            ~/godot/godot --headless --path . -s tests/$t.gd 2>&1 | tee /tmp/$t.log | grep -E "FAIL|TOTAL"
+            grep -q "TOTAL: .* 0 failed" /tmp/$t.log
+          done
+      - name: Play a full hole with real touch input (virtual display)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --path . --rendering-driver opengl3 --resolution 1280x720 \
+            -s tests/test_play.gd -- --out=/tmp/play --seed=4242 2>&1 | tee /tmp/play.log | grep -E "PASS|FAIL|TOTAL"
+          grep -q "TOTAL: .* 0 failed" /tmp/play.log

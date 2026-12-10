@@ -34,6 +34,12 @@ func _apply_views(c: TGCharacter2D, pose: Dictionary, tt: float, tp: float) -> V
 	c.set_view("torso", view_for_yaw(yt), yt < 0.0)
 	c.set_view("pelvis", view_for_yaw(yp), yp < 0.0)
 	c.set_view("head", view_for_yaw(yh), yh < 0.0)
+	# in a turned view the far-side upper arm passes behind the torso (lead arm when facing the target, trail arm when
+	# turned away from it)
+	var turned: bool = c.current_view.get("torso", "front") != "front"
+	var far := ("l" if yt > 0.0 else "r") if turned else ""
+	for sd in ["l", "r"]:
+		c.set_part_z("upper_arm_" + sd, int(c.base_z.get("torso", 4)) - 1 if sd == far else -1)
 	return Vector2(tt if c.current_view.get("torso", "front") == "front" else 1.0,
 		tp if c.current_view.get("pelvis", "front") == "front" else 1.0)
 
@@ -73,6 +79,9 @@ func _solve_arm(c: TGCharacter2D, side: String, sh: Vector2, target: Vector2, st
 	c.set_bone("forearm_" + side, elbow, (target - elbow).angle(), 1.0, fl)
 	return target
 
+static func _line_dist(p: Vector2, a: Vector2, d: Vector2) -> float:
+	return absf((p - a).cross(d))
+
 static func _dir(deg: float) -> Vector2:
 	return Vector2.from_angle(deg_to_rad(deg))
 
@@ -92,8 +101,17 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 	c.set_bone("hips", hip, deg_to_rad(90.0 + (spine_deg + 90.0) * 0.35), sq.y)
 	c.set_bone("torso", hip, deg_to_rad(spine_deg), sq.x, ls)
 	var rot := deg_to_rad(spine_deg + 90.0)
-	var sh_l := shoulder_c + Vector2((c.J("shoulder_l") - c.J("shoulder_c")).x * tt, 0).rotated(rot)
-	var sh_r := shoulder_c + Vector2((c.J("shoulder_r") - c.J("shoulder_c")).x * tt, 0).rotated(rot)
+	# shoulders: front view narrows them by the measured turn; a drawn turned view says where its shoulders are
+	# ("shoulders": [scale of the front offsets, shift in px towards the facing side]), with defaults for any character
+	var sk := tt
+	var shift := 0.0
+	var tv: String = c.current_view.get("torso", "front")
+	if tv != "front":
+		var sd: Array = c.view_data.get("torso", {}).get(tv, {}).get("shoulders", [0.65 if tv == "three_quarter" else 0.25, 0.0])
+		sk = float(sd[0])
+		shift = float(sd[1]) * (-1.0 if c.is_mirrored("torso") else 1.0)
+	var sh_l := shoulder_c + Vector2((c.J("shoulder_l") - c.J("shoulder_c")).x * sk + shift, 0).rotated(rot)
+	var sh_r := shoulder_c + Vector2((c.J("shoulder_r") - c.J("shoulder_c")).x * sk + shift, 0).rotated(rot)
 	var neck := shoulder_c + Vector2(0, (c.J("neck") - c.J("shoulder_c")).y).rotated(rot)
 	c.set_bone("head", neck, deg_to_rad(float(A.neck) * 0.5 + spine_deg * 0.5))
 	# arms: both hands are on the club, so both arms are solved to the hands (the tracker loses whichever arm
@@ -103,16 +121,21 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 	var grip := hands + _dir(club_deg) * c.prop_length() * grip_offset
 	var mid_x := shoulder_c.x
 	var hand_r_actual := grip
+	var hand_on_shaft := 0.0
 	if c.separate("hand_l") and c.separate("hand_r"):
-		# v2: the forearm ends at the wrist, the drawn hand runs wrist -> grip and closes on the club
+		# v2: drawn hands lie ALONG the club (fingers wrapped round the shaft, as in a real grip): the lead hand
+		# covers the top of the grip, the trail hand sits just below it; each forearm ends at its hand's wrist end
+		var cd := _dir(club_deg)
+		var hl := c.bone_length("hand_l")
+		var hr := c.bone_length("hand_r")
+		var w := {"l": hands - cd * hl * 0.35, "r": hands + cd * hl * 0.55}
 		for side in ["l", "r"]:
-			var g: Vector2 = hands if side == "l" else grip
-			var sh: Vector2 = sh_l if side == "l" else sh_r
-			var hl := c.bone_length("hand_" + side)
-			var wrist := g + (sh - g).normalized() * hl
-			_solve_arm(c, side, sh, wrist, 0.97 if side == "l" else 0.86, mid_x)
-			c.set_bone("hand_" + side, wrist, (g - wrist).angle())
+			_solve_arm(c, side, sh_l if side == "l" else sh_r, w[side], 0.97 if side == "l" else 0.86, mid_x)
+			c.set_bone("hand_" + side, w[side], deg_to_rad(club_deg))
+		grip = w.r + cd * hr
 		hand_r_actual = c.part_end("hand_r")
+		hand_on_shaft = maxf(_line_dist(c.part_end("hand_l"), hands, cd), _line_dist(c.part_end("hand_r"), hands, cd))
+		hand_on_shaft = maxf(hand_on_shaft, c.part_end("forearm_l").distance_to(w.l))
 	else:
 		_solve_arm(c, "l", sh_l, hands, 0.97, mid_x)
 		_solve_arm(c, "r", sh_r, grip, 0.86, mid_x)
@@ -155,4 +178,4 @@ func apply(c: TGCharacter2D, pose: Dictionary, origin := Vector2.ZERO) -> void:
 		foot_roll[side] = rad_to_deg(roll)
 	stats = {"hand_gap_px": hand_r_actual.distance_to(grip), "ankle_l": ank.l, "ankle_r": ank.r,
 		"club_tip": hand_l + _dir(club_deg) * c.prop_length(), "hand_l": hand_l, "grip": grip,
-		"views": c.current_view.duplicate(), "foot_roll": foot_roll}
+		"views": c.current_view.duplicate(), "foot_roll": foot_roll, "hand_on_shaft_px": hand_on_shaft}

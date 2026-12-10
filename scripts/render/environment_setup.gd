@@ -46,7 +46,7 @@ static func create(parent: Node, with_post := true, shadows := true) -> Dictiona
 	if with_post:
 		post = CanvasLayer.new()
 		post.name = "PaperPost"
-		post.layer = -1        # under the HUD, over the 3D view
+		post.layer = -2        # under the HUD and the drawn-character overlay (-1), over the 3D view
 		var rect := ColorRect.new()
 		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

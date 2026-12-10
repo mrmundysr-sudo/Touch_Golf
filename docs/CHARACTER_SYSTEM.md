@@ -12,8 +12,20 @@ Status (9 Dec 2026): one animation (full swing, face-on). Default golfer in the 
 `touch-character2d/2` with three-quarter / side views of torso, pelvis and head chosen from the measured body yaw,
 expression heads, separate hands (wrist -> grip, closed on the club) and feet (flat, trail foot rolls after impact),
 props scaled to their real length, large (1600 px) art rendered with mipmaps. The standard, templates, importer and
-validator: **docs/CHARACTER_STANDARD.md**. v1 characters (Matthew, Riley) load unchanged and look the same.
-The new Matthew artwork is not drawn yet: docs/ART_GENERATION_PROMPTS.md is the request.
+validator: **docs/CHARACTER_STANDARD.md**. v1 characters load unchanged and look the same (Riley; the old Matthew
+is kept as `matthew_v1`, `TG_GOLFER=rig:matthew_v1`).
+
+**Matthew v2 (10 Dec 2026)** - the default golfer is now the high-resolution Matthew drawn by ChatGPT to the
+standard: 15 parts, 3/4 and side views, 6 expressions, 4 clubs. The raw art is corrected by a recipe
+(`tools/character/recipes/matthew_v2.json`, run by `tools/character/prep_art.py`), and each correction is
+documented in docs/CHARACTER_ART_PRODUCTION.md. Runtime additions it needed (all reusable):
+* **per-character joints** (Matthew's come from his A-pose: shorter torso, longer legs than the standard figure);
+* **hands along the club shaft** - the drawn hands lie on the grip with the fingers wrapped round the shaft, the
+  lead hand at the top and the trail hand below; the forearms end at the hands' wrist ends;
+* **per-stroke club props** (driver for woods, 7-iron, wedge for chips, putter), re-centred on the ball;
+* **overlay rendering** - detailed art is drawn as a 2D overlay exactly over its 3D card (the card casts the
+  shadow), so it stays crisp and is not re-inked by the paper post pass; `TG_CARD_OVERLAY=0` shows the card;
+* expression heads for the game's reactions (focused at address, happy / cheering / disappointed / surprised after).
 
 ## Three independent layers
 
@@ -97,7 +109,7 @@ phase (away before the top, towards after impact, blended between), smoothed, he
 
 ## Tests
 
-`tests/test_rig2d.gd` (headless, 21 checks): both v1 characters load; trail hand on the grip in every frame; lead
+`tests/test_rig2d.gd` (headless, 33 checks; the v2 checks run for both the TEST fixture and Matthew v2): both v1 characters load; trail hand on the grip in every frame; lead
 foot planted through impact; club back at the ball at impact; same normalised impact position for both characters
 from one file. v2 with the flat-shape TEST fixture (`tests/fixtures/characters2d/test_v2`): both drawn hands end on
 the club, torso passes front -> three-quarter -> side, mirrored in the backswing and facing the target at the finish,
@@ -110,9 +122,10 @@ lead foot flat and planted, trail foot rolls only after impact, shins end on the
 * Body parts come from the studio's small T-pose (about 290 px tall) upscaled 2x: soft, and the white joint markers
   painted on it were removed by inpainting (faint smudges remain). Proper part art would fix this
   (docs/ART_ASSET_REQUESTS.md).
-* Matthew and Riley are still v1 (front-view parts only): their body turn is shown by squashing torso / pelvis
-  width, and the shin part includes the foot. The v2 runtime that fixes both is in place and tested with the TEST
-  fixture; it needs the v2 artwork (docs/ART_GENERATION_PROMPTS.md).
+* Riley is still v1 (front-view parts only, body turn shown by squashing). Matthew is v2.
+* Matthew v2: the five non-neutral expressions are a slightly different face from his neutral head; after impact the
+  head turns side-on, where only one (neutral) head drawing exists, so reactions show while he faces the camera;
+  the sleeves reach the elbow (the delivered upper arms are sleeve only). See docs/ART_ASSET_REQUESTS.md (section A).
 * The validator flags Riley's head (cut from a sheet cell, touches its image border) - a known provisional asset.
 * Riley = Matthew's body parts recoloured + a head from the heads sheet + wider shoulders / hips: distinct, but not
   a fully different drawn body yet.

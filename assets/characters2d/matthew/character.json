@@ -1,219 +1,500 @@
 {
- "format": "touch-character2d/1",
+ "format": "touch-character2d/2",
  "id": "matthew",
  "name": "Matthew",
  "skeleton": "humanoid2d/1",
  "height_m": 1.8,
- "pixels_per_metre": 272.22,
- "view": "front",
+ "pixels_per_metre": 887.78,
  "joints": {
   "hip_c": [
-   0.0,
-   0.0
+   0,
+   0
+  ],
+  "crotch": [
+   0,
+   85
   ],
   "shoulder_c": [
-   0.0,
-   -128.0
+   0,
+   -478
   ],
   "neck": [
-   0.0,
-   -136.0
+   0,
+   -550
   ],
   "head_top": [
-   0.0,
-   -242.0
-  ],
-  "shoulder_r": [
-   -62.0,
-   -128.0
-  ],
-  "elbow_r": [
-   -126.0,
-   -128.0
-  ],
-  "hand_r": [
-   -258.0,
-   -122.0
+   0,
+   -806
   ],
   "shoulder_l": [
-   60.0,
-   -128.0
+   189,
+   -462
   ],
   "elbow_l": [
-   124.0,
-   -128.0
+   311,
+   -239
   ],
-  "hand_l": [
-   258.0,
-   -122.0
+  "wrist_l": [
+   425,
+   -58
   ],
-  "hip_r": [
-   -30.0,
-   8.0
+  "grip_l": [
+   425,
+   90
   ],
-  "knee_r": [
-   -48.0,
-   110.0
+  "shoulder_r": [
+   -189,
+   -462
   ],
-  "ankle_r": [
-   -68.0,
-   200.0
+  "elbow_r": [
+   -311,
+   -239
   ],
-  "sole_r": [
-   -68.0,
-   246.0
+  "wrist_r": [
+   -425,
+   -58
+  ],
+  "grip_r": [
+   -425,
+   22
   ],
   "hip_l": [
-   30.0,
-   8.0
+   71,
+   0
   ],
   "knee_l": [
-   46.0,
-   112.0
+   133,
+   383
   ],
   "ankle_l": [
-   64.0,
-   204.0
+   191,
+   702
+  ],
+  "toe_l": [
+   191,
+   747
   ],
   "sole_l": [
-   64.0,
-   248.0
+   191,
+   792
+  ],
+  "hip_r": [
+   -71,
+   0
+  ],
+  "knee_r": [
+   -133,
+   383
+  ],
+  "ankle_r": [
+   -191,
+   702
+  ],
+  "toe_r": [
+   -191,
+   747
+  ],
+  "sole_r": [
+   -191,
+   792
   ]
  },
  "parts": {
-  "pelvis": {
-   "texture": "pelvis.png",
-   "pivot": [
-    64.0,
-    30.0
-   ],
-   "tip": [
-    64.0,
-    106.0
-   ],
-   "z": 2
+  "head": {
+   "views": {
+    "front": {
+     "texture": "front/head.png",
+     "pivot": [
+      101.8,
+      288.4
+     ],
+     "tip": [
+      101.8,
+      32.4
+     ],
+     "z": 4
+    },
+    "three_quarter": {
+     "texture": "three_quarter/head.png",
+     "pivot": [
+      98.7,
+      287.9
+     ],
+     "tip": [
+      110.7,
+      32.2
+     ],
+     "z": 4
+    },
+    "side": {
+     "texture": "side/head.png",
+     "pivot": [
+      102.6,
+      287.2
+     ],
+     "tip": [
+      138.5,
+      33.7
+     ],
+     "z": 4
+    }
+   }
   },
   "torso": {
-   "texture": "torso.png",
-   "pivot": [
-    74.0,
-    154.0
-   ],
-   "tip": [
-    74.0,
-    26.0
-   ],
-   "z": 3
+   "views": {
+    "front": {
+     "texture": "front/torso.png",
+     "pivot": [
+      184.9,
+      559.2
+     ],
+     "tip": [
+      184.9,
+      81.2
+     ],
+     "z": 5
+    },
+    "three_quarter": {
+     "texture": "three_quarter/torso.png",
+     "pivot": [
+      160.1,
+      560.7
+     ],
+     "tip": [
+      160.1,
+      82.7
+     ],
+     "z": 5,
+     "shoulders": [
+      0.62,
+      -20
+     ]
+    },
+    "side": {
+     "texture": "side/torso.png",
+     "pivot": [
+      140.6,
+      617.9
+     ],
+     "tip": [
+      140.6,
+      139.9
+     ],
+     "z": 5,
+     "shoulders": [
+      0.22,
+      -34
+     ]
+    }
+   }
   },
-  "head": {
-   "texture": "head.png",
-   "pivot": [
-    48.0,
-    118.0
-   ],
-   "tip": [
-    48.0,
-    12.0
-   ],
-   "z": 6
-  },
-  "thigh_r": {
-   "texture": "thigh_r.png",
-   "pivot": [
-    52.0,
-    22.0
-   ],
-   "tip": [
-    34.0,
-    124.0
-   ],
-   "z": 1
-  },
-  "shin_r": {
-   "texture": "shin_r.png",
-   "pivot": [
-    70.0,
-    16.0
-   ],
-   "tip": [
-    50.0,
-    106.0
-   ],
-   "z": 0
-  },
-  "thigh_l": {
-   "texture": "thigh_l.png",
-   "pivot": [
-    36.0,
-    22.0
-   ],
-   "tip": [
-    52.0,
-    126.0
-   ],
-   "z": 1
-  },
-  "shin_l": {
-   "texture": "shin_l.png",
-   "pivot": [
-    32.0,
-    18.0
-   ],
-   "tip": [
-    50.0,
-    110.0
-   ],
-   "z": 0
-  },
-  "upper_arm_r": {
-   "texture": "upper_arm_r.png",
-   "pivot": [
-    80.0,
-    26.0
-   ],
-   "tip": [
-    16.0,
-    26.0
-   ],
-   "z": 4
-  },
-  "forearm_r": {
-   "texture": "forearm_r.png",
-   "pivot": [
-    180.0,
-    22.0
-   ],
-   "tip": [
-    36.0,
-    28.0
-   ],
-   "z": 5
+  "pelvis": {
+   "views": {
+    "front": {
+     "texture": "front/pelvis.png",
+     "pivot": [
+      174.5,
+      126.2
+     ],
+     "tip": [
+      174.5,
+      211.2
+     ],
+     "z": 3
+    },
+    "three_quarter": {
+     "texture": "three_quarter/pelvis.png",
+     "pivot": [
+      146.5,
+      131.8
+     ],
+     "tip": [
+      146.5,
+      216.8
+     ],
+     "z": 3
+    },
+    "side": {
+     "texture": "side/pelvis.png",
+     "pivot": [
+      109.7,
+      126.4
+     ],
+     "tip": [
+      109.7,
+      211.4
+     ],
+     "z": 3
+    }
+   }
   },
   "upper_arm_l": {
-   "texture": "upper_arm_l.png",
-   "pivot": [
-    12.0,
-    26.0
-   ],
-   "tip": [
-    76.0,
-    26.0
-   ],
-   "z": 7
+   "views": {
+    "front": {
+     "texture": "front/upper_arm_l.png",
+     "pivot": [
+      69.2,
+      55.1
+     ],
+     "tip": [
+      69.2,
+      309.3
+     ],
+     "z": 9
+    }
+   }
   },
   "forearm_l": {
-   "texture": "forearm_l.png",
-   "pivot": [
-    14.0,
-    22.0
-   ],
-   "tip": [
-    160.0,
-    28.0
-   ],
-   "z": 8
+   "views": {
+    "front": {
+     "texture": "front/forearm_l.png",
+     "pivot": [
+      46.1,
+      19.5
+     ],
+     "tip": [
+      44.8,
+      233.4
+     ],
+     "z": 8
+    }
+   }
+  },
+  "hand_l": {
+   "views": {
+    "front": {
+     "texture": "front/hand_l.png",
+     "pivot": [
+      67.4,
+      15.2
+     ],
+     "tip": [
+      50.8,
+      162.2
+     ],
+     "z": 11
+    }
+   }
+  },
+  "upper_arm_r": {
+   "views": {
+    "front": {
+     "texture": "front/upper_arm_r.png",
+     "pivot": [
+      69.9,
+      55.1
+     ],
+     "tip": [
+      69.9,
+      309.3
+     ],
+     "z": 7
+    }
+   }
+  },
+  "forearm_r": {
+   "views": {
+    "front": {
+     "texture": "front/forearm_r.png",
+     "pivot": [
+      43.3,
+      19.5
+     ],
+     "tip": [
+      43.2,
+      233.4
+     ],
+     "z": 6
+    }
+   }
+  },
+  "hand_r": {
+   "views": {
+    "front": {
+     "texture": "front/hand_r.png",
+     "pivot": [
+      46.4,
+      89.4
+     ],
+     "tip": [
+      30.3,
+      11.1
+     ],
+     "z": 12
+    }
+   }
+  },
+  "thigh_l": {
+   "views": {
+    "front": {
+     "texture": "front/thigh_l.png",
+     "pivot": [
+      103.5,
+      43.1
+     ],
+     "tip": [
+      107.0,
+      431.0
+     ],
+     "z": 2
+    }
+   }
+  },
+  "shin_l": {
+   "views": {
+    "front": {
+     "texture": "front/shin_l.png",
+     "pivot": [
+      75.2,
+      35.7
+     ],
+     "tip": [
+      67.7,
+      359.9
+     ],
+     "z": 1
+    }
+   }
+  },
+  "foot_l": {
+   "views": {
+    "front": {
+     "texture": "front/foot_l.png",
+     "pivot": [
+      75.0,
+      90.6
+     ],
+     "tip": [
+      75.0,
+      135.6
+     ],
+     "z": 0
+    }
+   }
+  },
+  "thigh_r": {
+   "views": {
+    "front": {
+     "texture": "front/thigh_r.png",
+     "pivot": [
+      109.4,
+      41.1
+     ],
+     "tip": [
+      91.2,
+      428.7
+     ],
+     "z": 2
+    }
+   }
+  },
+  "shin_r": {
+   "views": {
+    "front": {
+     "texture": "front/shin_r.png",
+     "pivot": [
+      76.3,
+      28.0
+     ],
+     "tip": [
+      70.5,
+      352.2
+     ],
+     "z": 1
+    }
+   }
+  },
+  "foot_r": {
+   "views": {
+    "front": {
+     "texture": "front/foot_r.png",
+     "pivot": [
+      75.7,
+      78.1
+     ],
+     "tip": [
+      75.7,
+      123.1
+     ],
+     "z": 0
+    }
+   }
   }
  },
- "club": "../shared/club_iron.json",
- "notes": "Parts cut from the studio T-pose reference."
+ "expressions": {
+  "neutral": {
+   "texture": "expressions/neutral.png",
+   "pivot": [
+    100.6,
+    288.4
+   ],
+   "tip": [
+    100.6,
+    32.4
+   ]
+  },
+  "focused": {
+   "texture": "expressions/focused.png",
+   "pivot": [
+    109.5,
+    289.1
+   ],
+   "tip": [
+    109.5,
+    33.1
+   ]
+  },
+  "happy": {
+   "texture": "expressions/happy.png",
+   "pivot": [
+    109.7,
+    288.8
+   ],
+   "tip": [
+    109.7,
+    32.8
+   ]
+  },
+  "cheering": {
+   "texture": "expressions/cheering.png",
+   "pivot": [
+    110.5,
+    288.9
+   ],
+   "tip": [
+    110.5,
+    32.9
+   ]
+  },
+  "disappointed": {
+   "texture": "expressions/disappointed.png",
+   "pivot": [
+    110.3,
+    288.8
+   ],
+   "tip": [
+    110.3,
+    32.8
+   ]
+  },
+  "surprised": {
+   "texture": "expressions/surprised.png",
+   "pivot": [
+    109.7,
+    288.8
+   ],
+   "tip": [
+    109.7,
+    32.8
+   ]
+  }
+ },
+ "props": {
+  "club": "../shared/clubs/iron7.json",
+  "driver": "../shared/clubs/driver.json",
+  "wedge": "../shared/clubs/wedge.json",
+  "putter": "../shared/clubs/putter.json",
+  "iron": "../shared/clubs/iron7.json"
+ },
+ "notes": "Matthew v2 - ChatGPT artwork (Dec 2026) prepared by tools/character/prep_art.py with this recipe; joints from the corrected A-pose scaled to 1600 px."
 }

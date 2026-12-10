@@ -1,0 +1,15 @@
+{
+ "format": "touch-prop2d/1",
+ "id": "putter",
+ "texture": "putter.png",
+ "pivot": [
+  39.8,
+  42.7
+ ],
+ "tip": [
+  39.8,
+  912.7
+ ],
+ "length_m": 0.87,
+ "z": 10
+}

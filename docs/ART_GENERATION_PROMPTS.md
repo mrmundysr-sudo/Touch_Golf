@@ -1,5 +1,10 @@
 # Matthew reference character - artwork request and image-generation prompts
 
+> **Delivered and integrated (10 Dec 2026).** For the next character, use the improved method and wording in
+> **docs/CHARACTER_ART_PRODUCTION.md** (section 3: A-pose first, parts as edits of it, expressions as edits of the
+> front head, hands on a green dowel, palette hex codes). The remaining Matthew gaps are listed in
+> docs/ART_ASSET_REQUESTS.md (section A).
+
 **Why this exists.** The request was one complete, high-quality Matthew parts package. The game side of that is done
 (rig v2: views, expressions, separate hands and feet, validator, importer, tests). The illustrations themselves are
 not: I cannot draw new graphite artwork at the required quality, and cutting more parts out of the existing sheets

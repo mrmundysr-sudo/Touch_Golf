@@ -178,10 +178,17 @@ def part_image(pkg, part, view):
 
 def assemble(pkg, view_body="front", scale=0.5):
     """The rest pose, assembled exactly as the runtime does it (part pivot on its joint, pivot->tip along the bone)."""
+    joints, zs = dict(S.JOINTS), {p: S.PARTS[p]["z"] for p in S.PARTS}
+    if pkg is not None:
+        m = json.load(open(os.path.join(pkg, "character.json")))
+        joints.update({k: tuple(v) for k, v in m["joints"].items()})
+        for p, e in m["parts"].items():
+            if p in zs:
+                zs[p] = list(e["views"].values())[0]["z"] if "views" in e else e["z"]
     W, H = int(900 * scale * 2), int(1800 * scale)
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    origin = (W / 2, H - 60 * scale - S.JOINTS["sole_l"][1] * scale)
-    order = sorted(S.PARTS, key=lambda p: S.PARTS[p]["z"])
+    origin = (W / 2, H - 60 * scale - joints["sole_l"][1] * scale)
+    order = sorted(S.PARTS, key=lambda p: zs[p])
     for p in order:
         spec = S.PARTS[p]
         v = view_body if view_body in spec["views"] else "front"
@@ -189,7 +196,7 @@ def assemble(pkg, view_body="front", scale=0.5):
         if im is None:
             continue
         a, b = spec["joints"]
-        ja, jb = S.JOINTS[a], S.JOINTS[b]
+        ja, jb = joints[a], joints[b]
         bone_ang = math.atan2(jb[1] - ja[1], jb[0] - ja[0])
         img_ang = math.atan2(tip[1] - piv[1], tip[0] - piv[0])
         rot = math.degrees(bone_ang - img_ang)
@@ -203,6 +210,8 @@ def assemble(pkg, view_body="front", scale=0.5):
         x = origin[0] + ja[0] * scale - R
         y = origin[1] + ja[1] * scale - R
         canvas.alpha_composite(pad, (int(x), int(y)))
+    canvas.joints = joints
+    canvas.zs = zs
     return canvas, origin
 
 
@@ -213,14 +222,17 @@ def make_guide(out_png, pkg=None):
     H = 1180
     im = Image.new("RGB", (W, H), (250, 248, 243))
     d = ImageDraw.Draw(im)
-    d.text((30, 20), "Touch Character Standard v2 - assembly guide", fill=(30, 30, 30), font=font(34))
+    title = "Touch Character Standard v2 - assembly guide"
+    if pkg is not None:
+        title = json.load(open(os.path.join(pkg, "character.json"))).get("name", "") + " - reference sheet (v2)"
+    d.text((30, 20), title, fill=(30, 30, 30), font=font(34))
     d.text((30, 64), f"Reference figure {S.HEIGHT_PX} px sole-to-head ({S.HEIGHT_M} m, {S.PX_PER_M} px/m). "
            "Joint pixels relative to the hip centre, y down. _l = character's left (screen right).",
            fill=(80, 80, 80), font=font(17))
     im.paste(fig, (20, 100), fig)
     d = ImageDraw.Draw(im)
     ox, oy = 20 + origin[0], 100 + origin[1]
-    for j, (x, y) in S.JOINTS.items():
+    for j, (x, y) in getattr(fig, "joints", S.JOINTS).items():
         px, py = ox + x * sc, oy + y * sc
         d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=(220, 30, 30))
         if not j.endswith("_r") and j not in ("hip_c",):
@@ -244,7 +256,7 @@ def make_guide(out_png, pkg=None):
             for (qx, qy), col in ((piv, (220, 30, 30)), (tip, (30, 100, 220))):
                 d.ellipse([x + qx * s - 4, y + qy * s - 4, x + qx * s + 4, y + qy * s + 4], fill=col)
             d.text((x, y + t.height + 4), f"{v}/{p}", fill=(50, 50, 50), font=font(12))
-            d.text((x, y + t.height + 20), f"{pim.width}x{pim.height} z{spec['z']}",
+            d.text((x, y + t.height + 20), f"{pim.width}x{pim.height} z{getattr(fig, 'zs', {}).get(p, spec['z'])}",
                    fill=(120, 120, 120), font=font(11))
             x += t.width + 24
             row_h = max(row_h, t.height)

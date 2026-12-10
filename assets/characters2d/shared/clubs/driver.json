@@ -1,0 +1,15 @@
+{
+ "format": "touch-prop2d/1",
+ "id": "driver",
+ "texture": "driver.png",
+ "pivot": [
+  33.1,
+  42.2
+ ],
+ "tip": [
+  33.1,
+  1187.2
+ ],
+ "length_m": 1.145,
+ "z": 10
+}

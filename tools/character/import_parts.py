@@ -86,14 +86,32 @@ def place_by_template(src, part):
     return out, piv, tip, scale
 
 
+JOINTS = dict(S.JOINTS)      # replaced by the character's own joints (character_overrides.json) when given
+
+
+def bone_len(part):
+    a, b = S.PARTS[part]["joints"]
+    return float(np.hypot(*(np.array(JOINTS[a], float) - np.array(JOINTS[b], float))))
+
+
 def place_by_pivots(src, part, piv_src, tip_src):
     piv_src, tip_src = np.array(piv_src, float), np.array(tip_src, float)
-    scale = S.bone_length(part) / np.linalg.norm(tip_src - piv_src)
+    scale = bone_len(part) / np.linalg.norm(tip_src - piv_src)
     if scale > 1.0:
         raise ValueError(f"pivot->tip is {np.linalg.norm(tip_src - piv_src):.0f}px, needs >= "
-                         f"{S.bone_length(part):.0f}px (would upscale x{scale:.2f})")
+                         f"{bone_len(part):.0f}px (would upscale x{scale:.2f})")
     img = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
     img, bbox = trim(img)
+    # keep pivot and tip inside the image (pad), so a joint just past the drawing (e.g. a hip below the belt) is valid
+    pts = [p * scale - np.array(bbox[:2], float) for p in (piv_src, tip_src)]
+    padl = max(0, max(-int(np.floor(p[0])) for p in pts))
+    padt = max(0, max(-int(np.floor(p[1])) for p in pts))
+    padr = max(0, max(int(np.ceil(p[0])) - img.width + 1 for p in pts))
+    padb = max(0, max(int(np.ceil(p[1])) - img.height + 1 for p in pts))
+    if padl or padt or padr or padb:
+        big = Image.new("RGBA", (img.width + padl + padr, img.height + padt + padb), (0, 0, 0, 0))
+        big.alpha_composite(img, (padl, padt))
+        img, bbox = big, (bbox[0] - padl, bbox[1] - padt, bbox[2] + padr, bbox[3] + padb)
     off = np.array(bbox[:2], float)
     piv = piv_src * scale - off + PAD
     tip = tip_src * scale - off + PAD
@@ -119,6 +137,11 @@ def main():
     pj = os.path.join(a.art_dir, "pivots.json")
     if os.path.exists(pj):
         pivots = json.load(open(pj))
+    overrides = {}
+    oj = os.path.join(a.art_dir, "character_overrides.json")
+    if os.path.exists(oj):
+        overrides = json.load(open(oj))
+        JOINTS.update({k: tuple(v) for k, v in overrides.get("joints", {}).items()})
     files = {os.path.splitext(os.path.basename(f))[0]: f for f in glob.glob(os.path.join(a.art_dir, "*"))
              if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))}
     os.makedirs(a.out_dir, exist_ok=True)
@@ -159,6 +182,20 @@ def main():
             except ValueError as err:
                 errors.append(f"{key}: {err}")
     m = S.manifest(a.id, a.name, present, exprs, club=a.club)
+    m["joints"] = {k: list(v) for k, v in JOINTS.items()}
+    h = JOINTS["sole_l"][1] - JOINTS["head_top"][1]
+    m["pixels_per_metre"] = round(h / m["height_m"], 2)
+    for p, z in overrides.get("z", {}).items():
+        for v in m["parts"].get(p, {}).get("views", {}).values():
+            v["z"] = z
+    for p, views in overrides.get("view_extra", {}).items():
+        for v, extra in views.items():
+            if v in m["parts"].get(p, {}).get("views", {}):
+                m["parts"][p]["views"][v].update(extra)
+    if overrides.get("props"):
+        m["props"] = overrides["props"]
+    if overrides.get("notes"):
+        m["notes"] = overrides["notes"]
     for (p, v), (piv, tip) in entries.items():
         if p == "expr":
             m["expressions"][v]["pivot"], m["expressions"][v]["tip"] = piv, tip
@@ -172,6 +209,23 @@ def main():
         if key not in files:
             continue
         src = load(files[key])
+        if key in pivots:
+            # the drawing's own pivot / tip; the runtime scales the club to its real length (length_m)
+            piv = np.array(pivots[key]["pivot"], float)
+            tip = np.array(pivots[key]["tip"], float)
+            sc = min(1.0, (c["tip"][1] - c["pivot"][1]) / np.linalg.norm(tip - piv))
+            img = src.resize((round(src.width * sc), round(src.height * sc)), Image.LANCZOS)
+            img, bb = trim(img)
+            os.makedirs(clubs_out, exist_ok=True)
+            img.save(os.path.join(clubs_out, kind + ".png"))
+            write_import(os.path.join(clubs_out, kind + ".png"))
+            cm = S.club_manifest(kind)
+            cm["z"] = overrides.get("prop_z", cm["z"])
+            cm["pivot"] = [round(piv[0] * sc - bb[0], 1), round(piv[1] * sc - bb[1], 1)]
+            cm["tip"] = [round(tip[0] * sc - bb[0], 1), round(tip[1] * sc - bb[1], 1)]
+            json.dump(cm, open(os.path.join(clubs_out, kind + ".json"), "w"), indent=1)
+            report.append(f"club {kind:10s} {img.width}x{img.height}  scale {sc:.3f}  (pivots.json)")
+            continue
         img, _ = trim(src)
         need = c["tip"][1] - c["pivot"][1] + 50
         sc = c["canvas"][1] / img.height

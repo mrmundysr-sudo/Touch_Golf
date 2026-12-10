@@ -70,7 +70,13 @@ def check_image(r, path, label, piv, tip, bone_len, fixture=False):
             r.warn(f"{label}: light fringe on {light:.0%} of the edge pixels (background not fully removed)")
     # joint-marker detection: small saturated pure-colour blobs are not part of a graphite drawing
     rgb = a[..., :3].astype(int)
-    sat = (rgb.max(axis=2) - rgb.min(axis=2)) > 150
+    # marker colours: strongly saturated AND not a skin / hair / leather hue (orange-yellow, about 8-60 deg)
+    import colorsys  # noqa: F401  (documentation: hue in degrees below)
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    r_, g_, b_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    d = np.maximum(mx - mn, 1)
+    hue = np.where(mx == r_, ((g_ - b_) / d) % 6, np.where(mx == g_, (b_ - r_) / d + 2, (r_ - g_) / d + 4)) * 60
+    sat = ((mx - mn) > 150) & ~((hue >= 8) & (hue <= 60))
     if (sat & (alpha > 200)).sum() > 0.01 * (alpha > 200).sum() and not fixture:
         r.warn(f"{label}: strongly saturated pixels ({(sat & (alpha > 200)).mean():.1%}) - joint markers or "
                "off-palette colour?")

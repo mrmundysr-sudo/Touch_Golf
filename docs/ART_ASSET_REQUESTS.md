@@ -1,74 +1,64 @@
-# Visual assets that would make the work easier
+# Visual asset needs
 
-> **Update (9 Dec 2026):** items 1, 2, 3 (clubs) and 4 are now specified exactly - sizes, joints, views, naming,
-> templates - in **docs/CHARACTER_STANDARD.md**, with numbered ready-to-paste prompts for ChatGPT / Grok in
-> **docs/ART_GENERATION_PROMPTS.md** (Matthew first). Use those; the notes below are the original rationale.
+The running list of artwork that would improve the game or make the next character faster. Updated 10 Dec 2026
+after the Matthew v2 delivery. Exact sizes, joints, views and naming are in **docs/CHARACTER_STANDARD.md**. The
+prompts are in **docs/ART_GENERATION_PROMPTS.md**, and the lessons from Matthew v2 are in
+**docs/CHARACTER_ART_PRODUCTION.md**.
 
-What would help most, in priority order, with the reason each one matters. Everything can stay in the studio's
-graphite / colored-pencil style; transparent PNGs save a cleanup step but are not required.
+## A. Matthew v2: what we missed (short fixes, in priority order)
 
-## 1. Character body parts for the 2D skeleton (highest value)
+All 32 delivered images are in the game. These are the gaps that remain after correction. Each is optional, but
+each one removes a visible compromise.
 
-The skeletal golfer currently uses parts cut from a small T-pose (about 290 px tall) with white joint markers drawn
-over it. Purpose-made parts would make every character crisp and remove the cleanup.
+| # | Missing / weak | Why it matters | Ask for |
+|---|---|---|---|
+| A1 | **Expressions drawn as a different face** (focused, happy, cheering, disappointed, surprised) | his face visibly changes between reactions | the 5 expressions as **edits of `front__head.png`**: "keep everything, change only eyes, brows and mouth" |
+| A2 | **Turned-head expressions** (3/4 and side) | after impact the head turns side-on, so the front-view reactions cannot show at the finish | `three_quarter__head__happy/disappointed/cheering`, `side__head__happy/disappointed/cheering` (edits of #08 / #09) |
+| A3 | **Bare upper arm below the sleeve** | the upper-arm parts are sleeve only, so the sleeve was stretched down to the elbow; the A-pose shows a short sleeve, then bare arm | `front__upper_arm_l/r`: short sleeve **plus bare skin to the elbow** |
+| A4 | **Forearms without a cuff, at A-pose width** | the delivered forearms had a long-sleeve cuff (erased) and body-builder width (narrowed) | `front__forearm_l/r`: bare skin from above the elbow to the wrist |
+| A5 | **Right hand drawn like the left** (wrist at the top, fingers stacked down a vertical grip) | the sideways hand works, but its wrist meets the forearm at an angle | `front__hand_r` on a vertical **green dowel** |
+| A6 | **Trousers pelvis** (no shorts hems) and **turned torsos without armholes** | currently hidden by fades and patches | `front/three_quarter/side__pelvis`, `three_quarter/side__torso` |
+| A7 | **Trail shoe on its toe** (heel lifted, seen from the front) | at the finish the trail foot rolls; a front-view shoe is foreshortened instead | `front__foot_r_toe.png` |
 
-**Per character, front view, one figure at about 1200-1600 px tall, on a plain background (or transparent):**
+## B. Extras for the next character (ask for these from the start)
 
-| Part | Notes |
+1. **The A-pose first**, approved before anything else, with no background. Then the parts as edits / cut-outs of it
+   (one scale, one palette, one face).
+2. **Palette swatches** for the character (shirt, trousers, skin, hair, shoes, glove) to paste into every prompt.
+3. **Expression set as edits** of the front head, plus the three key ones (happy, disappointed, cheering) in 3/4
+   and side.
+4. **Hands on a green dowel**: closed (grip), plus **open** (wave, celebrate), **fist** (boxing / fist pump) and
+   **pointing**.
+5. **Side-view legs and shoes** (thigh, shin, foot in profile) for walking and side-on games.
+6. **Back view** of head, torso and pelvis (adventure and fighting games turn their backs to the camera).
+
+## C. For the wider Touch portfolio (reuse of the same character)
+
+| Game type | Extra parts per character |
 |---|---|
-| head (+ hair / hat) | separate from the neck line; a few hats as separate pieces if possible |
-| torso | collar to belt, **without arms**; shoulders drawn so an arm can sit over them at any angle |
-| pelvis | belt to crotch |
-| upper arm L / R | sleeve included, a little extra at the shoulder end |
-| forearm + hand L / R | hands drawn **closed in a grip** (one set) and **open** (one set) |
-| thigh L / R | a little extra at both ends |
-| shin L / R | knee to ankle |
-| foot L / R | **separate from the shin** (shoe), so feet can stay flat while the shin tilts |
+| Card / board games (Rummy, Chess, Backgammon, Touch One) | seated pose pieces: thighs seen from the front while seated (foreshortened), hands holding cards, a hand picking up a piece, open palm |
+| Boxing / fighting | gloves or fists in front / 3/4 views, guard-position forearms, back view, hit / dazed expressions |
+| Adventure | side-view legs, back view, walking shoes in profile, carried props |
+| All | the same joints and naming (`<view>__<part>.png`), so one recipe and one import serve every game |
 
-* Draw each part on its own (a parts sheet), or the full figure in an **A-pose** (arms about 45 deg down, legs slightly
-  apart, nothing overlapping) - either is easy to cut.
-* Please mark nothing on the drawing itself (no joint dots or bone lines); joint positions can be a separate
-  layer / second image, or we place them.
-* One "base body" per build (slim, average, broad, shorter / taller) with the same part list lets Touch Character
-  Studio mix heads, bodies and clothing freely.
-* Clothing as separate part layers (shirt torso + sleeves, trousers / shorts thighs + shins, shoes) on the base body
-  makes outfits swappable without redrawing bodies.
+## D. Equipment and environment (still useful)
 
-## 2. Extra views of the same parts (improves the swing finish)
+* Each club drawn **straight, shaft vertical, grip at the top, 1 px = 1 mm** (the Matthew clubs were all drawn
+  the same length; real lengths are now set in their JSON instead).
+* Ball (a few sizes), tee, flag and pole, cup, tee markers.
+* Distant tree / hill "cards" in a few sizes for the horizon.
+* UI pieces as individual transparent PNGs (buttons, panels, meter, icons).
+* Terrain swatches that **tile seamlessly**.
 
-The swing is seen face-on; at the top and the finish the body turns side-on. **Torso, pelvis and head in a
-three-quarter and a side view** (same scale, same joint positions) would let the rig switch views as the body
-turns instead of squashing the front view.
+## E. Motion references (nice to have)
 
-## 3. Club and equipment as single, straight items
+* A clean face-on clip of each motion with the club in a **contrasting colour** (so the club can be tracked
+  instead of hand-keyed), the camera locked off, and the arms not hidden behind the body.
+* Putting and chipping clips (they currently reuse the full swing, shortened).
+* Celebration and disappointment clips (for whole-body reactions).
 
-* Each club drawn **straight, shaft vertical, grip at the top**, on a transparent background, at a known scale
-  (e.g. 1 px = 1 mm). The current sheet has the clubs leaning and overlapping, so they need rotation and
-  separation.
-* Ball (a few sizes), tee, flag + pole, cup, tee markers (one each, straight).
+## Formats (all requests)
 
-## 4. Reactions for every character (or as parts)
-
-The drawn reaction portraits exist only for Matthew. Either reactions per character, or - better for reuse -
-**heads with expressions** (neutral, happy, cheering, disappointed, surprised, focused) as separate head images for
-each character, which the rig can show with any body pose.
-
-## 5. Motion references (nice to have)
-
-The skeleton videos were good to track. Helpful additions:
-* a **clean face-on version** of each clip with the club in a contrasting colour (the tracker does not see the club;
-  a bright shaft would let it be measured automatically instead of hand-keyed);
-* the camera **locked off** and the character **not occluding its own arms** where possible (the tracker loses the
-  arm that crosses the body);
-* a **two-frame "reference pose"** at the start (A-pose) in each clip to calibrate proportions.
-
-## 6. Environment and UI (later)
-
-* Distant tree / hill "cards" in a few sizes for the horizon (very cheap to render).
-* UI pieces as individual transparent PNGs (buttons, panels, meter, icons) rather than one sheet.
-* Terrain swatches that **tile seamlessly** (the current swatches had to be blended to tile).
-
-## Formats
-
-PNG (RGBA where possible), sRGB, no compression artifacts. Large source files are fine - the pipeline scales and
-packs them. File names that say what the part is (`riley_forearm_left_grip.png`) remove guesswork.
+PNG, sRGB, **real transparency or plain white**. Never a painted checkerboard. No joint dots, text, frames,
+watermarks or ground shadows. File names exactly as listed (`<view>__<part>.png`, `expression__<name>.png`,
+`club__<kind>.png`).
